@@ -1,32 +1,21 @@
 import { Tabs } from "expo-router";
-import { Platform } from "react-native";
 
 import { HapticTab } from "@/components/Archives/HapticTab";
 import { IconSymbol } from "@/components/ui/IconSymbol";
-import TabBarBackground from "@/components/ui/TabBarBackground";
-import { Colors } from "@/constants/Colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
+import { color } from "@/config/adminTheme";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export default function AdminLayout() {
-  const colorScheme = useColorScheme();
   const { t } = useLanguage();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme === "dark" ? "dark" : "light"].tint,
+        tabBarActiveTintColor: "#FFFFFF",
+        tabBarInactiveTintColor: "rgba(255,255,255,0.55)",
         headerShown: false,
         tabBarButton: HapticTab,
-        tabBarBackground: TabBarBackground,
-        tabBarStyle: Platform.select({
-          ios: {
-            // Use a transparent background on iOS to show the blur effect
-            position: "absolute",
-            backgroundColor: "transparent",
-          },
-          default: {},
-        }),
+        tabBarStyle: { backgroundColor: color.navy, borderTopWidth: 0 },
       }}
     >
       <Tabs.Screen

@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import { createContext, PropsWithChildren, useEffect, useState } from "react";
 import type { UserProfile, UpdateProfileInput, OnboardingInput } from "@/types";
 import { guessImageFile } from "@/utils/fileTypes";
+import { useCguVersion } from "@/hooks/useCguVersion";
 
 export type { UserProfile, UpdateProfileInput };
 
@@ -14,6 +15,7 @@ type AuthType = {
   profile: UserProfile | null;
   isAdmin: boolean;
   isLoading: boolean;
+  hasAcceptedCgu: boolean | null;
   login: (credentials: { email: string; password: string }) => void;
   loginPending: boolean;
   loginError: string | null;
@@ -40,6 +42,8 @@ type AuthType = {
   completeOnboardingPending: boolean;
   updateProfile: (input: UpdateProfileInput) => Promise<void>;
   updateProfilePending: boolean;
+  acceptCgu: () => Promise<void>;
+  acceptCguPending: boolean;
   updateEmail: (newEmail: string) => Promise<void>;
   updateEmailPending: boolean;
   updatePassword: (newPassword: string) => Promise<void>;
@@ -67,6 +71,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const queryClient = useQueryClient();
+  const { id: cguVersionId } = useCguVersion();
 
   useEffect(() => {
     // onAuthStateChange fires an INITIAL_SESSION event exactly once on
@@ -95,6 +100,35 @@ export function AuthProvider({ children }: PropsWithChildren) {
     ...profileQueryOptions(session?.user?.id ?? ""),
     enabled: !!session?.user?.id,
   });
+
+  // Has the current user accepted the current CGU version? Lives in its own
+  // table (cgu_acceptances) rather than as a field on profile, so it keeps a
+  // full history instead of a single overwritten value — see cguAcceptances
+  // migration. null = still resolving (unknown session/version or in-flight
+  // query), used by (protected)/_layout.tsx to hold the gate until settled.
+  const {
+    data: hasAcceptedCguData,
+    isLoading: cguAcceptanceLoading,
+  } = useQuery({
+    queryKey: ["cgu-acceptance", session?.user?.id, cguVersionId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cgu_acceptances")
+        .select("id")
+        .eq("user_id", session!.user.id)
+        .eq("cgu_version_id", cguVersionId!)
+        .maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+    enabled: !!session?.user?.id && !!cguVersionId,
+  });
+  const hasAcceptedCgu =
+    !!session?.user?.id && !!cguVersionId
+      ? cguAcceptanceLoading
+        ? null
+        : hasAcceptedCguData ?? null
+      : null;
 
   //General state for admin and login
   const isAdmin = profile?.role === "admin";
@@ -168,10 +202,24 @@ export function AuthProvider({ children }: PropsWithChildren) {
       email: string;
       password: string;
     }) => {
+      // cgu_version_id travels through raw_user_meta_data and is written by
+      // the handle_new_user() DB trigger (SECURITY DEFINER), which inserts
+      // the matching row into cgu_acceptances at the same time it creates
+      // the public.users row — a client-side insert right here would be
+      // silently blocked by RLS whenever email confirmation is required,
+      // since no session/JWT exists yet at this point.
+      if (!cguVersionId) {
+        throw new Error("Version des CGU indisponible, réessayez.");
+      }
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { name } },
+        options: {
+          data: {
+            name,
+            cgu_version_id: cguVersionId,
+          },
+        },
       });
       if (error) throw error;
       if (!data.session) return { session: null, profile: null };
@@ -361,6 +409,31 @@ export function AuthProvider({ children }: PropsWithChildren) {
       },
     });
 
+  // (Ré)acceptation des CGU — version actuelle (depuis cgu_versions), pour un
+  // compte déjà authentifié (contrairement à l'inscription, RLS "update own"
+  // s'applique bien ici puisqu'une session existe déjà).
+  const { mutateAsync: acceptCgu, isPending: acceptCguPending } = useMutation(
+    {
+      mutationFn: async () => {
+        if (!session?.user?.id) throw new Error("Non connecté.");
+        if (!cguVersionId)
+          throw new Error("Version des CGU indisponible, réessayez.");
+        const { error } = await supabase.from("cgu_acceptances").upsert(
+          { user_id: session.user.id, cgu_version_id: cguVersionId },
+          { onConflict: "user_id,cgu_version_id" },
+        );
+        if (error) throw error;
+      },
+      onSuccess: () => {
+        if (session?.user?.id) {
+          queryClient.invalidateQueries({
+            queryKey: ["cgu-acceptance", session.user.id, cguVersionId],
+          });
+        }
+      },
+    },
+  );
+
   const { mutateAsync: updateEmail, isPending: updateEmailPending } =
     useMutation({
       mutationFn: async (newEmail: string) => {
@@ -461,6 +534,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         profile: profile ?? null,
         isAdmin,
         isLoading,
+        hasAcceptedCgu,
         login,
         loginPending,
         loginError: loginMutationError?.message ?? null,
@@ -487,6 +561,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
         completeOnboardingPending,
         updateProfile,
         updateProfilePending,
+        acceptCgu,
+        acceptCguPending,
         updateEmail,
         updateEmailPending,
         updatePassword,

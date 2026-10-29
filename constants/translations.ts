@@ -109,6 +109,9 @@ export const translations = {
     "register.passwordRequired": "Le mot de passe est requis",
     "register.passwordMinLength": "Minimum 6 caractères",
     "register.passwordMismatch": "Les mots de passe ne correspondent pas",
+    "register.cguPrefix": "J'accepte les ",
+    "register.cguLink": "Conditions Générales d'Utilisation",
+    "register.cguRequired": "Vous devez accepter les CGU pour continuer.",
     "register.submit": "Créer mon compte",
     "register.alreadyAccount": "Déjà un compte ?",
     "register.loginLink": "Se connecter",
@@ -156,6 +159,13 @@ export const translations = {
     "pendingReview.body": "Ton profil a bien été envoyé. Un administrateur va valider ton compte et choisir ton niveau — tu pourras alors accéder à tous les contenus.",
     "pendingReview.refresh": "Réessayer",
     "pendingReview.logout": "Se déconnecter",
+
+    // ── Accept CGU (nouvelle version) ─────────────────────────────────────────────
+    "acceptCgu.title": "Nos CGU ont été mises à jour",
+    "acceptCgu.body": "Pour continuer à utiliser Djalico, merci de prendre connaissance des nouvelles Conditions Générales d'Utilisation et de les accepter.",
+    "acceptCgu.readLink": "Lire les CGU",
+    "acceptCgu.accept": "J'accepte les CGU",
+    "acceptCgu.logout": "Se déconnecter",
 
     // ── Home (tabs/index.tsx) ─────────────────────────────────────────────────
     "home.greeting": "Bonjour 👋",
@@ -598,6 +608,9 @@ export const translations = {
     "register.passwordRequired": "Password is required",
     "register.passwordMinLength": "Minimum 6 characters",
     "register.passwordMismatch": "Passwords do not match",
+    "register.cguPrefix": "I accept the ",
+    "register.cguLink": "Terms of Service",
+    "register.cguRequired": "You must accept the Terms of Service to continue.",
     "register.submit": "Create my account",
     "register.alreadyAccount": "Already have an account?",
     "register.loginLink": "Sign in",
@@ -645,6 +658,13 @@ export const translations = {
     "pendingReview.body": "Your profile has been submitted. An admin will validate your account and set your level — you'll then be able to access all content.",
     "pendingReview.refresh": "Try again",
     "pendingReview.logout": "Sign out",
+
+    // ── Accept CGU (new version) ────────────────────────────────────────────────
+    "acceptCgu.title": "Our Terms of Service have been updated",
+    "acceptCgu.body": "To keep using Djalico, please review and accept the new Terms of Service.",
+    "acceptCgu.readLink": "Read the Terms of Service",
+    "acceptCgu.accept": "I accept the Terms of Service",
+    "acceptCgu.logout": "Sign out",
 
     // ── Home ──────────────────────────────────────────────────────────────────
     "home.greeting": "Hello 👋",

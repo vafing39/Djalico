@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider } from "@/contexts/authContext";
+import { CguVersionProvider } from "@/contexts/cguVersionContext";
 import { CategoryProvider } from "@/contexts/categoryContext";
 import { InstructorProvider } from "@/contexts/instructorContext";
 import { VideoProvider } from "@/contexts/videoContext";
@@ -18,6 +19,7 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
+        <CguVersionProvider>
         <AuthProvider>
           <CategoryProvider>
           <InstructorProvider>
@@ -42,6 +44,10 @@ export default function RootLayout() {
                       />
                       <Stack.Screen
                         name="verify-email"
+                        options={{ headerShown: false, animation: "none" }}
+                      />
+                      <Stack.Screen
+                        name="legal"
                         options={{ headerShown: false, animation: "none" }}
                       />
                       <Stack.Screen
@@ -70,6 +76,7 @@ export default function RootLayout() {
           </InstructorProvider>
           </CategoryProvider>
         </AuthProvider>
+        </CguVersionProvider>
       </LanguageProvider>
       <StatusBar style="auto" />
     </QueryClientProvider>

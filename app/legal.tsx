@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SafeScreen from "@/components/SafeScreen";
+import { useCguVersion } from "@/hooks/useCguVersion";
 
 const C = {
   navy: "#103149",
@@ -35,8 +36,15 @@ export default function LegalScreen() {
   const insets = useSafeAreaInsets();
   const { t, language } = useLanguage();
   const { type } = useLocalSearchParams<{ type: string }>();
+  const { content: onlineContent } = useCguVersion();
   const locale = LEGAL_CONTENT[language] ?? LEGAL_CONTENT.fr;
-  const content = locale[type ?? "mentions"] ?? locale.mentions;
+  const localContent = locale[type ?? "mentions"] ?? locale.mentions;
+  // "cgu" alone can be served from the DB-provided content for the current
+  // version when present (updatable without a deploy) — every other type
+  // (mentions/privacy/cookies) stays purely local, as before.
+  const onlineCguContent =
+    onlineContent?.[language as "fr" | "en"] ?? onlineContent?.fr;
+  const content = type === "cgu" && onlineCguContent ? onlineCguContent : localContent;
 
   return (
     <SafeScreen style={styles.container} edges={["left", "right", "bottom"]}>

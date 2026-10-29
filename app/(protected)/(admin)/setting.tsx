@@ -400,7 +400,7 @@ export default function Setting() {
             label={t("settings.mentions")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "mentions" },
               })
             }
@@ -412,7 +412,7 @@ export default function Setting() {
             label={t("settings.cgu")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "cgu" },
               })
             }
@@ -424,7 +424,7 @@ export default function Setting() {
             label={t("settings.privacy")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "privacy" },
               })
             }
@@ -436,7 +436,7 @@ export default function Setting() {
             label={t("settings.cookies")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "cookies" },
               })
             }

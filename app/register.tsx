@@ -35,6 +35,9 @@ function makeRegisterSchema(t: (key: string) => string) {
         .min(1, t("register.passwordRequired"))
         .refine(isStrongPassword, t("password.rule")),
       confirmPassword: z.string().min(1, t("register.passwordRequired")),
+      acceptCgu: z.boolean().refine((v) => v === true, {
+        message: t("register.cguRequired"),
+      }),
     })
     .refine((data) => data.password === data.confirmPassword, {
       message: t("register.passwordMismatch"),
@@ -57,7 +60,13 @@ export default function RegisterScreen() {
     formState: { errors },
   } = useForm<RegisterFields>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+      acceptCgu: false,
+    },
     mode: "onChange",
   });
 
@@ -272,6 +281,54 @@ export default function RegisterScreen() {
                     )}
                   </View>
 
+                  <View style={styles.field}>
+                    <Controller
+                      control={control}
+                      name="acceptCgu"
+                      render={({ field: { value, onChange } }) => (
+                        <Pressable
+                          style={styles.cguRow}
+                          onPress={() => onChange(!value)}
+                          hitSlop={4}
+                        >
+                          <View
+                            style={[
+                              styles.checkbox,
+                              value && styles.checkboxChecked,
+                            ]}
+                          >
+                            {value && (
+                              <Ionicons
+                                name="checkmark"
+                                size={14}
+                                color="#FFFFFF"
+                              />
+                            )}
+                          </View>
+                          <Text style={styles.cguText}>
+                            {t("register.cguPrefix")}
+                            <Text
+                              style={styles.cguLink}
+                              onPress={() =>
+                                router.push({
+                                  pathname: "/legal",
+                                  params: { type: "cgu" },
+                                })
+                              }
+                            >
+                              {t("register.cguLink")}
+                            </Text>
+                          </Text>
+                        </Pressable>
+                      )}
+                    />
+                    {errors.acceptCgu && (
+                      <Text style={styles.fieldError}>
+                        {errors.acceptCgu.message}
+                      </Text>
+                    )}
+                  </View>
+
                   <Pressable
                     style={({ pressed }) => [
                       styles.btn,
@@ -421,6 +478,32 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: color.softGray,
     marginLeft: 2,
+  },
+
+  cguRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: "#D1D9E0",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 1,
+  },
+  checkboxChecked: {
+    backgroundColor: color.deepBlue,
+    borderColor: color.deepBlue,
+  },
+  cguText: {
+    flex: 1,
+    fontSize: 13,
+    color: color.softGray,
+    lineHeight: 19,
+  },
+  cguLink: {
+    color: color.deepBlue,
+    fontWeight: "700",
   },
 
   btn: {

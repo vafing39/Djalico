@@ -1,6 +1,12 @@
 type Section = { title: string; body: string };
-type LegalDoc = { heading: string; updated: string; sections: Section[] };
+export type LegalDoc = { heading: string; updated: string; sections: Section[] };
 type LegalLocale = Record<string, LegalDoc>;
+
+// The "current CGU version" is now tracked in the public.cgu_versions table
+// (latest row by created_at), not here — see contexts/cguVersionContext.tsx.
+// Whenever you edit the "cgu" content below, insert a new row in that table
+// so anyone who already accepted gets prompted to re-accept, and keep this
+// file's "cgu" entries' `updated` date in sync with it.
 
 export const LEGAL_CONTENT: Record<"fr" | "en", LegalLocale> = {
   fr: {

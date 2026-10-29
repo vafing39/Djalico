@@ -52,7 +52,10 @@ function formatDuration(seconds: number): string {
   return `${m} min`;
 }
 
-function timeAgo(dateStr: string, t: (key: string, params?: Record<string, string | number>) => string): string {
+function timeAgo(
+  dateStr: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
   if (mins < 1) return t("home.timeAgo.now");
@@ -129,23 +132,26 @@ export default function HomeScreen() {
   );
 
   const videoItems = useMemo(
-    () => rawVideos.map((v) => {
-      const catTitle = v.category?.title ?? "";
-      const mins = Math.floor(v.duration_seconds / 60);
-      return {
-        id: v.id,
-        title: v.title,
-        subtitle: v.subtitle ? `${v.subtitle} · ${mins} min` : `${catTitle} · ${mins} min`,
-        image: v.image_url ?? "",
-        tag: t(`common.level.${v.tag_type}`),
-        tagType: v.tag_type,
-        progress: 0,
-        bookmarked: isVideoSaved(v.id),
-        categorie: catTitle,
-        categoryId: v.category?.id ?? "",
-        url: v.url,
-      };
-    }),
+    () =>
+      rawVideos.map((v) => {
+        const catTitle = v.category?.title ?? "";
+        const mins = Math.floor(v.duration_seconds / 60);
+        return {
+          id: v.id,
+          title: v.title,
+          subtitle: v.subtitle
+            ? `${v.subtitle} · ${mins} min`
+            : `${catTitle} · ${mins} min`,
+          image: v.image_url ?? "",
+          tag: t(`common.level.${v.tag_type}`),
+          tagType: v.tag_type,
+          progress: 0,
+          bookmarked: isVideoSaved(v.id),
+          categorie: catTitle,
+          categoryId: v.category?.id ?? "",
+          url: v.url,
+        };
+      }),
     [rawVideos, isVideoSaved, t],
   );
 
@@ -253,7 +259,7 @@ export default function HomeScreen() {
   const avatarUri = profile?.avatar_url ?? null;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <LinearGradient
         colors={[color.bgGradientTop, color.bgGradientBottom]}
         style={styles.pageGradient}
@@ -289,7 +295,9 @@ export default function HomeScreen() {
 
           <Animated.Text style={[styles.headline, { opacity: titleOpacity }]}>
             {t("home.headline")}{" "}
-            <Text style={styles.headlineAccent}>{t("home.headlineAccent")}</Text>
+            <Text style={styles.headlineAccent}>
+              {t("home.headlineAccent")}
+            </Text>
           </Animated.Text>
 
           <View style={styles.searchBox}>
@@ -323,7 +331,9 @@ export default function HomeScreen() {
         >
           {/* Categories */}
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t("home.sectionInstruments")}</Text>
+            <Text style={styles.sectionTitle}>
+              {t("home.sectionInstruments")}
+            </Text>
             <Pressable onPress={() => router.navigate("/Explorer")}>
               <Text style={styles.sectionLink}>{t("common.seeAll")}</Text>
             </Pressable>
@@ -357,7 +367,9 @@ export default function HomeScreen() {
           {inProgressVideos.length > 0 && (
             <>
               <View style={[styles.sectionHeader, { marginTop: 28 }]}>
-                <Text style={styles.sectionTitle}>{t("home.sectionResume")}</Text>
+                <Text style={styles.sectionTitle}>
+                  {t("home.sectionResume")}
+                </Text>
               </View>
               <ScrollView
                 horizontal
@@ -382,7 +394,10 @@ export default function HomeScreen() {
                         />
                       ) : (
                         <View
-                          style={[styles.resumeThumb, styles.resumeThumbFallback]}
+                          style={[
+                            styles.resumeThumb,
+                            styles.resumeThumbFallback,
+                          ]}
                         >
                           <Feather
                             name="play-circle"
@@ -426,7 +441,9 @@ export default function HomeScreen() {
                 router.navigate({ pathname: "/categorie/allParcoursScreen" })
               }
             >
-              <Text style={styles.sectionLink}>{t("home.sectionAllParcours")}</Text>
+              <Text style={styles.sectionLink}>
+                {t("home.sectionAllParcours")}
+              </Text>
             </TouchableOpacity>
           </View>
 
@@ -453,7 +470,9 @@ export default function HomeScreen() {
 
           {/* Top Videos */}
           <View style={[styles.sectionHeader, { marginTop: 24 }]}>
-            <Text style={styles.sectionTitle}>{t("home.sectionTopVideos")}</Text>
+            <Text style={styles.sectionTitle}>
+              {t("home.sectionTopVideos")}
+            </Text>
             <Pressable onPress={() => router.navigate("/categorie/allVideos")}>
               <Text style={styles.sectionLink}>{t("common.seeAll")}</Text>
             </Pressable>

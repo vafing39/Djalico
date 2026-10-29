@@ -220,6 +220,11 @@ export const translations = {
     "settings.cookies": "Politique de cookies",
     "settings.sectionAccount": "Compte",
     "settings.logout": "Se déconnecter",
+    "settings.sectionDangerZone": "Zone sensible",
+    "settings.deleteAccount": "Supprimer mon compte",
+    "settings.deleteAccountConfirmTitle": "Supprimer définitivement votre compte ?",
+    "settings.deleteAccountConfirmBody": "Cette action est irréversible. Votre profil, votre progression, ainsi que vos vidéos et parcours sauvegardés seront définitivement supprimés.",
+    "settings.deleteAccountConfirmButton": "Supprimer",
     // Password modal
     "settings.passwordModal.title": "Modifier le mot de passe",
     "settings.passwordModal.newLabel": "Nouveau mot de passe",
@@ -694,6 +699,11 @@ export const translations = {
     "settings.cookies": "Cookie policy",
     "settings.sectionAccount": "Account",
     "settings.logout": "Sign out",
+    "settings.sectionDangerZone": "Danger zone",
+    "settings.deleteAccount": "Delete my account",
+    "settings.deleteAccountConfirmTitle": "Permanently delete your account?",
+    "settings.deleteAccountConfirmBody": "This action cannot be undone. Your profile, progress, and saved videos and paths will be permanently deleted.",
+    "settings.deleteAccountConfirmButton": "Delete",
     // Password modal
     "settings.passwordModal.title": "Change password",
     "settings.passwordModal.newLabel": "New password",

@@ -31,6 +31,8 @@ type AuthType = {
   verifyPasswordResetOtpPending: boolean;
   logOut: () => void;
   logoutPending: boolean;
+  deleteAccount: () => Promise<void>;
+  deleteAccountPending: boolean;
   refreshProfile: () => void;
   completeOnboarding: (input: OnboardingInput) => Promise<void>;
   completeOnboardingPending: boolean;
@@ -354,6 +356,30 @@ export function AuthProvider({ children }: PropsWithChildren) {
     },
   });
 
+  // suppression définitive du compte (self-service) — réutilise l'edge
+  // function "delete-user" déjà utilisée par l'admin pour supprimer un
+  // autre utilisateur ; elle autorise désormais aussi un utilisateur à se
+  // supprimer lui-même.
+  const { mutateAsync: deleteAccount, isPending: deleteAccountPending } =
+    useMutation({
+      mutationFn: async () => {
+        if (!session?.user?.id) throw new Error("Non connecté.");
+        const { data, error } = await supabase.functions.invoke("delete-user", {
+          body: { id: session.user.id },
+        });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+      },
+      onSuccess: async () => {
+        // The account no longer exists server-side; sign-out here is just
+        // best-effort local cleanup of the cached session/tokens.
+        await supabase.auth.signOut();
+        setSession(null);
+        queryClient.clear();
+        router.replace("/login");
+      },
+    });
+
   return (
     <AuthContext.Provider
       value={{
@@ -378,6 +404,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
         verifyPasswordResetOtpPending,
         logOut,
         logoutPending,
+        deleteAccount,
+        deleteAccountPending,
         refreshProfile,
         completeOnboarding,
         completeOnboardingPending,

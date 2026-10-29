@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useVideos } from "@/hooks/useVideos";
 import type { Video } from "@/types";
 import AdminHeader from "@/components/AdminHeader";
@@ -88,7 +88,7 @@ export default function GestionVideo() {
   }, [videos, search, activeLevel, activeCategoryId]);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <AdminHeader
         title={t("admin.videos.title")}
         count={videos.length}
@@ -234,7 +234,7 @@ export default function GestionVideo() {
         title={playingVideo?.title}
         onClose={() => setPlayingVideo(null)}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

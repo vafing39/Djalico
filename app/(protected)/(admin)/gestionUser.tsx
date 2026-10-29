@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useUsers } from "@/hooks/useUsers";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { User } from "@/types";
@@ -65,7 +65,7 @@ export default function GestionUser() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <AdminHeader
         title={t("admin.users.title")}
         count={users.length}
@@ -141,7 +141,7 @@ export default function GestionUser() {
         visible={creating}
         onClose={() => setCreating(false)}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

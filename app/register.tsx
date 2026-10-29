@@ -15,7 +15,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -81,7 +81,7 @@ export default function RegisterScreen() {
       colors={["#060F1A", color.deepBlue]}
       style={styles.gradient}
     >
-      <SafeAreaView style={styles.safe}>
+      <SafeScreen style={styles.safe}>
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
@@ -348,7 +348,7 @@ export default function RegisterScreen() {
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </LinearGradient>
   );
 }

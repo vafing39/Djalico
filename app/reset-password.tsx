@@ -15,7 +15,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -75,7 +75,7 @@ export default function ResetPasswordScreen() {
       colors={["#060F1A", color.deepBlue]}
       style={styles.gradient}
     >
-      <SafeAreaView style={styles.safe}>
+      <SafeScreen style={styles.safe}>
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -203,7 +203,7 @@ export default function ResetPasswordScreen() {
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </LinearGradient>
   );
 }

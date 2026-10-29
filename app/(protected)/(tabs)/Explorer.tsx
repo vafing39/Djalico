@@ -24,7 +24,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const TABS = ["Tout", "Vidéos", "Parcours"] as const;
@@ -197,7 +197,7 @@ export default function ExploreScreen() {
     filteredVideos.length === 0;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <LinearGradient
         colors={[color.bgGradientTop, color.bgGradientBottom]}
@@ -406,7 +406,7 @@ export default function ExploreScreen() {
           </View>
         </Pressable>
       </Modal>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

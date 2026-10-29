@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useCourses } from "@/hooks/useCourses";
 import type { Course } from "@/types";
 import AdminHeader from "@/components/AdminHeader";
@@ -79,7 +79,7 @@ export default function GestionCours() {
   }, [courses, activeFilter, search]);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <AdminHeader
         title={t("admin.courses.title")}
         count={courses.length}
@@ -165,7 +165,7 @@ export default function GestionCours() {
         onClose={() => setModalVisible(false)}
         course={editingCourse}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

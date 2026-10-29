@@ -12,7 +12,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 
 const C = {
   navy: "#103149",
@@ -38,7 +39,7 @@ export default function LegalScreen() {
   const content = locale[type ?? "mentions"] ?? locale.mentions;
 
   return (
-    <SafeAreaView style={styles.container} edges={["left", "right", "bottom"]}>
+    <SafeScreen style={styles.container} edges={["left", "right", "bottom"]}>
       <StatusBar style="light" />
       {/* Header */}
       <LinearGradient
@@ -78,7 +79,7 @@ export default function LegalScreen() {
 
         <View style={{ height: 40 }} />
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

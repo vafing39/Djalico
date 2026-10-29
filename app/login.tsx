@@ -16,7 +16,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -329,7 +329,7 @@ export default function LoginScreen() {
         ))}
       </View>
 
-      <SafeAreaView style={styles.safe}>
+      <SafeScreen style={styles.safe}>
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -516,7 +516,7 @@ export default function LoginScreen() {
             <Text style={styles.footer}>{t("login.footer")}</Text>
           </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </LinearGradient>
   );
 }

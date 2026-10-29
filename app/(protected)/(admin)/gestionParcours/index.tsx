@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useParcours } from "@/hooks/useParcours";
 import type { Parcours } from "@/types";
 import AdminHeader from "@/components/AdminHeader";
@@ -74,7 +74,7 @@ export default function GestionParcours() {
   }, [parcours, activeFilter, search]);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <AdminHeader
         title={t("admin.parcours.title")}
         count={parcours.length}
@@ -135,7 +135,7 @@ export default function GestionParcours() {
         onClose={() => { setModalVisible(false); setEditingParcours(null); }}
         parcours={editingParcours}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

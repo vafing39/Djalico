@@ -8,7 +8,7 @@ import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React, { useMemo } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 
 const CATEGORY_GRADIENTS: Record<string, [string, string]> = {
   Guitare: ["#0E2B45", "#1A5F9A"],
@@ -77,7 +77,7 @@ export default function AllThemesScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <FlatList
         data={themes}
         keyExtractor={(item) => item.id}
@@ -99,7 +99,7 @@ export default function AllThemesScreen() {
         )}
         ListFooterComponent={<View style={{ height: 110 }} />}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

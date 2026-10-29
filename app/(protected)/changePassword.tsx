@@ -16,7 +16,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { z } from "zod";
 import { isStrongPassword } from "@/utils/passwordRules";
 
@@ -83,7 +84,7 @@ export default function ChangePasswordScreen() {
   });
 
   return (
-    <SafeAreaView style={styles.container} edges={["left", "right", "bottom"]}>
+    <SafeScreen style={styles.container} edges={["left", "right", "bottom"]}>
       <StatusBar style="light" />
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
@@ -176,7 +177,7 @@ export default function ChangePasswordScreen() {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

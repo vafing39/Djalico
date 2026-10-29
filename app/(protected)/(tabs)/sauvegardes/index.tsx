@@ -7,7 +7,7 @@ import { useSaved } from "@/hooks/useSaved";
 import { Feather } from "@expo/vector-icons";
 import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 
 // ─── Header ───────────────────────────────────────────────────────────────────
 
@@ -81,7 +81,7 @@ export default function Favoris() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <FlatList
         data={savedVideos}
         keyExtractor={(item) => item.id}
@@ -107,7 +107,7 @@ export default function Favoris() {
         onProgress={handleProgress}
         onClose={() => setSelectedVideo(null)}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

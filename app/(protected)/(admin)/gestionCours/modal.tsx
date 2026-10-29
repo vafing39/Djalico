@@ -3,7 +3,7 @@ import { useController, useForm, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet } from "react-native";
 import { z } from "zod";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useCourses } from "@/hooks/useCourses";
 import { useLessons } from "@/hooks/useLessons";
 import { useVideos } from "@/hooks/useVideos";
@@ -238,7 +238,7 @@ export default function ModalView({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="formSheet" statusBarTranslucent onRequestClose={handleClose}>
-      <SafeAreaView style={styles.container}>
+      <SafeScreen style={styles.container}>
         <ModalHeader
           title={isEdit ? t("admin.modals.course.editTitle") : t("admin.modals.course.addTitle")}
           subtitle={isEdit ? course!.title : t("admin.modals.course.newSubtitle")}
@@ -263,7 +263,7 @@ export default function ModalView({
           <VideoPickerFields control={control} videos={videos} />
         </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </Modal>
   );
 }

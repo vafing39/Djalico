@@ -26,7 +26,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -259,7 +259,7 @@ export default function HomeScreen() {
   const avatarUri = profile?.avatar_url ?? null;
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+    <SafeScreen style={styles.container} edges={["top", "left", "right"]}>
       <LinearGradient
         colors={[color.bgGradientTop, color.bgGradientBottom]}
         style={styles.pageGradient}
@@ -512,7 +512,7 @@ export default function HomeScreen() {
           <View style={{ height: 100 }} />
         </Animated.ScrollView>
       </LinearGradient>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

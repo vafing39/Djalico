@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { PieChart } from "react-native-gifted-charts";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/hooks/useAuth";
 import { useUsers } from "@/hooks/useUsers";
@@ -265,7 +265,7 @@ export default function Home() {
   }, [users, videos, t]);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "right", "left"]}>
+    <SafeScreen style={styles.container} edges={["top", "right", "left"]}>
       <StatusBar style="dark" />
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -422,7 +422,7 @@ export default function Home() {
         </View>
       </ScrollView>
       <View style={{ height: 40 }} />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

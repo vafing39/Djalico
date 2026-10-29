@@ -10,7 +10,7 @@ import CoverImagePicker from "@/components/admin/CoverImagePicker";
 import DurationField from "@/components/admin/DurationField";
 import FormField from "@/components/admin/FormField";
 import InstructorPicker from "@/components/admin/InstructorPicker";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/utils/supabase";
 import { useParcours } from "@/hooks/useParcours";
@@ -211,7 +211,7 @@ export default function ModalView({
       statusBarTranslucent
       onRequestClose={handleClose}
     >
-      <SafeAreaView style={styles.container}>
+      <SafeScreen style={styles.container}>
         <ModalHeader
           title={isEdit ? t("admin.modals.parcours.editTitle") : t("admin.modals.parcours.addTitle")}
           subtitle={isEdit ? parcours!.title : t("admin.modals.parcours.newSubtitle")}
@@ -357,7 +357,7 @@ export default function ModalView({
           <View style={{ height: 40 }} />
         </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </Modal>
   );
 }

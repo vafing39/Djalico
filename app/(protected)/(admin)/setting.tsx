@@ -23,7 +23,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useAuth } from "@/hooks/useAuth";
 import { color } from "@/config/adminTheme";
@@ -327,7 +328,7 @@ export default function Setting() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={["left", "right", "bottom"]}>
+    <SafeScreen style={styles.container} edges={["left", "right"]}>
       <StatusBar style="light" />
       {/* ── Header ── */}
       <LinearGradient
@@ -534,7 +535,7 @@ export default function Setting() {
           presentationStyle="pageSheet"
           onRequestClose={() => setAuditModalVisible(false)}
         >
-          <SafeAreaView style={auditModalStyles.container}>
+          <SafeScreen style={auditModalStyles.container}>
             {/* Header */}
             <View style={auditModalStyles.header}>
               <View>
@@ -573,7 +574,7 @@ export default function Setting() {
                 showsVerticalScrollIndicator={false}
               />
             )}
-          </SafeAreaView>
+          </SafeScreen>
         </Modal>
 
         {/* ── Profile modal ── */}
@@ -735,7 +736,7 @@ export default function Setting() {
 
         <View style={{ height: 100 }} />
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

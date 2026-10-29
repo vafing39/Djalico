@@ -13,7 +13,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useCourses } from "@/hooks/useCourses";
 import { useLessons } from "@/hooks/useLessons";
 import { useVideos } from "@/hooks/useVideos";
@@ -300,7 +300,7 @@ export default function MesCoursScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <LinearGradient colors={[color.bgGradientTop, color.bgGradientBottom]} style={styles.gradient}>
 
@@ -373,7 +373,7 @@ export default function MesCoursScreen() {
           <View style={{ height: 110 }} />
         </ScrollView>
       </LinearGradient>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

@@ -6,7 +6,7 @@ import { z } from "zod";
 import ModalHeader from "@/components/admin/ModalHeader";
 import FormField from "@/components/admin/FormField";
 import PickerField from "@/components/admin/PickerField";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useUsers } from "@/hooks/useUsers";
 import { useCategories } from "@/hooks/useCategories";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -168,7 +168,7 @@ export default function UserEditModal({ user, visible, onClose }: Props) {
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.container}>
+      <SafeScreen style={styles.container}>
         <ModalHeader
           title={isEdit ? t("admin.modals.user.editTitle") : t("admin.modals.user.addTitle")}
           subtitle={isEdit ? user!.name : t("admin.modals.user.newSubtitle")}
@@ -374,7 +374,7 @@ export default function UserEditModal({ user, visible, onClose }: Props) {
           </View>
         </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </Modal>
   );
 }

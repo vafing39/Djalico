@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
 import { color } from "@/config/color";
@@ -15,7 +15,7 @@ export default function PendingReviewScreen() {
       colors={["#060F1A", color.deepBlue]}
       style={styles.gradient}
     >
-      <SafeAreaView style={styles.safe}>
+      <SafeScreen style={styles.safe}>
         <View style={styles.content}>
           <View style={styles.card}>
             <Ionicons
@@ -42,7 +42,7 @@ export default function PendingReviewScreen() {
             </Pressable>
           </View>
         </View>
-      </SafeAreaView>
+      </SafeScreen>
     </LinearGradient>
   );
 }

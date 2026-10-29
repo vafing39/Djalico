@@ -112,9 +112,19 @@ export const translations = {
     "register.submit": "Créer mon compte",
     "register.alreadyAccount": "Déjà un compte ?",
     "register.loginLink": "Se connecter",
-    "register.confirmationTitle": "Vérifie ta boîte mail",
-    "register.confirmationBody": "Un email de confirmation vient de t'être envoyé. Clique sur le lien qu'il contient pour activer ton compte.",
-    "register.backToLogin": "Retour à la connexion",
+
+    // ── Verify email (confirmation d'inscription) ───────────────────────────────
+    "verifyEmail.title": "Vérifie ton compte",
+    "verifyEmail.subtitle": "Entre le code reçu à {{email}} pour activer ton compte.",
+    "verifyEmail.codeLabel": "Code de vérification",
+    "verifyEmail.codePlaceholder": "123456",
+    "verifyEmail.codeRequired": "Le code est requis",
+    "verifyEmail.codeInvalid": "Le code doit contenir 6 chiffres",
+    "verifyEmail.resendCode": "Renvoyer le code",
+    "verifyEmail.submit": "Vérifier le code",
+    "verifyEmail.missingEmailTitle": "Aucune adresse trouvée",
+    "verifyEmail.missingEmailBody": "Merci de refaire une inscription.",
+    "verifyEmail.backToRegister": "Retour à l'inscription",
 
     // ── Onboarding ────────────────────────────────────────────────────────────────
     "onboarding.stepOf": "Étape {{current}} sur {{total}}",
@@ -591,9 +601,19 @@ export const translations = {
     "register.submit": "Create my account",
     "register.alreadyAccount": "Already have an account?",
     "register.loginLink": "Sign in",
-    "register.confirmationTitle": "Check your inbox",
-    "register.confirmationBody": "A confirmation email has just been sent to you. Click the link inside to activate your account.",
-    "register.backToLogin": "Back to sign in",
+
+    // ── Verify email (signup confirmation) ──────────────────────────────────────
+    "verifyEmail.title": "Verify your account",
+    "verifyEmail.subtitle": "Enter the code sent to {{email}} to activate your account.",
+    "verifyEmail.codeLabel": "Verification code",
+    "verifyEmail.codePlaceholder": "123456",
+    "verifyEmail.codeRequired": "Code is required",
+    "verifyEmail.codeInvalid": "Code must be 6 digits",
+    "verifyEmail.resendCode": "Resend code",
+    "verifyEmail.submit": "Verify code",
+    "verifyEmail.missingEmailTitle": "No address found",
+    "verifyEmail.missingEmailBody": "Please sign up again.",
+    "verifyEmail.backToRegister": "Back to sign up",
 
     // ── Onboarding ────────────────────────────────────────────────────────────────
     "onboarding.stepOf": "Step {{current}} of {{total}}",

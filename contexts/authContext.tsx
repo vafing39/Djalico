@@ -20,8 +20,10 @@ type AuthType = {
   register: (input: { name: string; email: string; password: string }) => void;
   registerPending: boolean;
   registerError: string | null;
-  registerRequiresConfirmation: boolean;
-  resetRegister: () => void;
+  verifyEmailOtp: (input: { email: string; token: string }) => Promise<void>;
+  verifyEmailOtpPending: boolean;
+  resendEmailConfirmation: (email: string) => void;
+  resendEmailConfirmationPending: boolean;
   requestPasswordReset: (email: string) => void;
   requestPasswordResetPending: boolean;
   requestPasswordResetError: string | null;
@@ -96,7 +98,23 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   //General state for admin and login
   const isAdmin = profile?.role === "admin";
-  const isLoading = sessionLoading || (!!session && profileLoading);
+  // profileLoading (react-query's isLoading = isPending && isFetching) can
+  // briefly read false the instant `session` flips truthy — the profile
+  // query's `enabled` just turned on and hasn't started fetching yet — even
+  // though `profile` itself is still undefined. Checking the raw data too
+  // keeps the gate screens (index.tsx, this layout) waiting until the
+  // profile has actually arrived, instead of routing once off a stale
+  // "not loading" read and never re-checking onboarding/pending_review
+  // status.
+  const isLoading =
+    sessionLoading || (!!session && (profileLoading || profile === undefined));
+
+  // Fire-and-forget transactional notification (sign-in alert / password-
+  // changed confirmation) — never blocks or fails the action that triggers
+  // it, e.g. if RESEND_API_KEY isn't configured yet.
+  function notifyUser(type: "signin" | "password_changed") {
+    supabase.functions.invoke("notify-user", { body: { type } }).catch(() => {});
+  }
 
   //Connection de l'utilisateur
   const {
@@ -125,6 +143,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     },
     onSuccess: ({ session, profile }) => {
       setSession(session);
+      notifyUser("signin");
       router.replace(
         profile?.role === "admin"
           ? "/(protected)/(admin)/home"
@@ -133,13 +152,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     },
   });
 
-  // Création de compte (auto-connexion si aucune confirmation email n'est requise)
+  // Création de compte (auto-connexion si aucune confirmation email n'est requise,
+  // sinon redirection vers /verify-email pour saisir le code reçu par email)
   const {
     mutate: register,
-    reset: resetRegister,
     isPending: registerPending,
     error: registerMutationError,
-    data: registerResult,
   } = useMutation({
     mutationFn: async ({
       name,
@@ -164,8 +182,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
       );
       return { session: data.session, profile };
     },
-    onSuccess: ({ session, profile }) => {
-      if (!session) return;
+    onSuccess: ({ session, profile }, variables) => {
+      if (!session) {
+        router.replace({
+          pathname: "/verify-email",
+          params: { email: variables.email },
+        });
+        return;
+      }
       setSession(session);
       router.replace(
         profile?.role === "admin"
@@ -174,7 +198,56 @@ export function AuthProvider({ children }: PropsWithChildren) {
       );
     },
   });
-  const registerRequiresConfirmation = !!registerResult && !registerResult.session;
+
+  // Vérification du code de confirmation d'inscription reçu par email
+  const {
+    mutateAsync: verifyEmailOtpMutation,
+    isPending: verifyEmailOtpPending,
+  } = useMutation({
+      mutationFn: async ({
+        email,
+        token,
+      }: {
+        email: string;
+        token: string;
+      }) => {
+        const { data, error } = await supabase.auth.verifyOtp({
+          email,
+          token,
+          type: "signup",
+        });
+        if (error) throw error;
+        if (!data.session) {
+          throw new Error("Session introuvable.");
+        }
+        const profile = await queryClient.fetchQuery(
+          profileQueryOptions(data.user!.id),
+        );
+        return { session: data.session, profile };
+      },
+      onSuccess: ({ session, profile }) => {
+        setSession(session);
+        router.replace(
+          profile?.role === "admin"
+            ? "/(protected)/(admin)/home"
+            : "/(protected)/(tabs)",
+        );
+      },
+    });
+  async function verifyEmailOtp(input: { email: string; token: string }) {
+    await verifyEmailOtpMutation(input);
+  }
+
+  // Renvoi de l'email de confirmation d'inscription
+  const {
+    mutate: resendEmailConfirmation,
+    isPending: resendEmailConfirmationPending,
+  } = useMutation({
+    mutationFn: async (email: string) => {
+      const { error } = await supabase.auth.resend({ type: "signup", email });
+      if (error) throw error;
+    },
+  });
 
   // Demande de réinitialisation du mot de passe (envoi du code par email)
   const {
@@ -337,6 +410,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         });
         if (error) throw error;
       },
+      onSuccess: () => notifyUser("password_changed"),
     });
 
   // deconnexion de l'utilisateur
@@ -393,8 +467,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
         register,
         registerPending,
         registerError: registerMutationError?.message ?? null,
-        registerRequiresConfirmation,
-        resetRegister,
+        verifyEmailOtp,
+        verifyEmailOtpPending,
+        resendEmailConfirmation,
+        resendEmailConfirmationPending,
         requestPasswordReset,
         requestPasswordResetPending,
         requestPasswordResetError: requestPasswordResetMutationError?.message ?? null,

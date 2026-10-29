@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -45,13 +45,7 @@ function makeRegisterSchema(t: (key: string) => string) {
 type RegisterFields = z.infer<ReturnType<typeof makeRegisterSchema>>;
 
 export default function RegisterScreen() {
-  const {
-    register,
-    registerPending,
-    registerError,
-    registerRequiresConfirmation,
-    resetRegister,
-  } = useAuth();
+  const { register, registerPending, registerError } = useAuth();
   const { t } = useLanguage();
   const registerSchema = useMemo(() => makeRegisterSchema(t), [t]);
 
@@ -68,13 +62,6 @@ export default function RegisterScreen() {
   });
 
   const onSubmit = handleSubmit((data) => register(data));
-
-  // La mutation vit dans AuthProvider (au-dessus du Stack) : sans ce reset,
-  // revenir sur cet écran après une inscription réussie réaffiche l'état de succès.
-  useEffect(() => {
-    return () => resetRegister();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   return (
     <LinearGradient
@@ -100,31 +87,9 @@ export default function RegisterScreen() {
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.card}>
-              {registerRequiresConfirmation ? (
-                <View style={styles.successWrap}>
-                  <Ionicons
-                    name="mail-open-outline"
-                    size={48}
-                    color={color.yellowDark}
-                  />
-                  <Text style={styles.cardTitle}>
-                    {t("register.confirmationTitle")}
-                  </Text>
-                  <Text style={styles.subtitle}>
-                    {t("register.confirmationBody")}
-                  </Text>
-                  <Link href="/login" asChild>
-                    <Pressable style={styles.linkBtn}>
-                      <Text style={styles.linkText}>
-                        {t("register.backToLogin")}
-                      </Text>
-                    </Pressable>
-                  </Link>
-                </View>
-              ) : (
-                <>
-                  <Text style={styles.cardTitle}>{t("register.title")}</Text>
-                  <Text style={styles.subtitle}>{t("register.subtitle")}</Text>
+              <>
+                <Text style={styles.cardTitle}>{t("register.title")}</Text>
+                <Text style={styles.subtitle}>{t("register.subtitle")}</Text>
 
                   {registerError && (
                     <View style={styles.serverError}>
@@ -344,7 +309,6 @@ export default function RegisterScreen() {
                     </Link>
                   </View>
                 </>
-              )}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -400,8 +364,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     textAlign: "center",
   },
-
-  successWrap: { alignItems: "center", gap: 12 },
 
   serverError: {
     flexDirection: "row",

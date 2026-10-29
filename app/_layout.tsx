@@ -41,6 +41,10 @@ export default function RootLayout() {
                         options={{ headerShown: false, animation: "none" }}
                       />
                       <Stack.Screen
+                        name="verify-email"
+                        options={{ headerShown: false, animation: "none" }}
+                      />
+                      <Stack.Screen
                         name="forgot-password"
                         options={{ headerShown: false, animation: "none" }}
                       />

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
@@ -70,7 +71,15 @@ export default function RegisterScreen() {
     mode: "onChange",
   });
 
-  const onSubmit = handleSubmit((data) => register(data));
+  const onSubmit = handleSubmit(
+    (data) => register(data),
+    (formErrors) => {
+      const firstError = Object.values(formErrors)[0];
+      if (firstError?.message) {
+        AccessibilityInfo.announceForAccessibility(firstError.message as string);
+      }
+    },
+  );
 
   return (
     <LinearGradient

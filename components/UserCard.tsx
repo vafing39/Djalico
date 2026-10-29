@@ -7,7 +7,11 @@ import { useLanguage } from "@/hooks/useLanguage";
 const ROLE_COLORS: Record<User["role"], { text: string; bg: string }> = {
   eleve: { text: "#1E4FA5", bg: "#E9F2FF" },
   professeur: { text: "#166534", bg: "#DCFCE7" },
-  admin: { text: color.red, bg: color.redLight },
+  // A darker red than color.red (#F44336) specifically for this pairing —
+  // color.red on color.redLight is only 3.13:1, failing WCAG AA for text;
+  // this is 4.78:1. color.red itself is untouched since it's used elsewhere
+  // only for icons/accents on white, where its contrast is adequate.
+  admin: { text: "#C62828", bg: color.redLight },
 };
 
 const STATUS_COLORS: Record<"pending_review" | "onboarding", { text: string; bg: string }> = {

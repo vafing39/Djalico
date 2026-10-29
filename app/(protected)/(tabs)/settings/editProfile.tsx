@@ -8,6 +8,7 @@ import React, { useEffect, useMemo, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Alert,
   Image,
@@ -103,14 +104,22 @@ export default function EditProfileScreen() {
     }
   }
 
-  const onSubmit = handleSubmit(async (data) => {
-    try {
-      await updateProfile({ name: data.name });
-      router.back();
-    } catch (err: any) {
-      Alert.alert(t("common.error"), err?.message ?? t("admin.settings.profileModal.cannotUpdate"));
-    }
-  });
+  const onSubmit = handleSubmit(
+    async (data) => {
+      try {
+        await updateProfile({ name: data.name });
+        router.back();
+      } catch (err: any) {
+        Alert.alert(t("common.error"), err?.message ?? t("admin.settings.profileModal.cannotUpdate"));
+      }
+    },
+    (formErrors) => {
+      const firstError = Object.values(formErrors)[0];
+      if (firstError?.message) {
+        AccessibilityInfo.announceForAccessibility(firstError.message as string);
+      }
+    },
+  );
 
   return (
     <SafeScreen style={styles.container} edges={["left", "right", "bottom"]}>

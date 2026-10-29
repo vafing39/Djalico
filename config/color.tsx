@@ -6,5 +6,8 @@ export const color = {
   bgGradientBottom: "#FFFFFF",
   yellow: "#FFD66B", // accent pastel yellow
   yellowDark: "#F6C04F",
-  softGray: "#9AA6B2",
+  // Darkened from the original #9AA6B2 (2.48:1 on white, fails WCAG AA) to
+  // ~4.6:1 on white — same blue-gray hue, legible contrast for muted text,
+  // placeholders and icons used across the user-facing screens.
+  softGray: "#6B7684",
 };

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
@@ -54,16 +55,24 @@ export default function ResetPasswordScreen() {
     defaultValues: { otp: "" },
   });
 
-  const onSubmit = handleSubmit(async (data) => {
-    if (!email) return;
-    setSubmitError(null);
-    try {
-      await verifyPasswordResetOtp({ email, token: data.otp });
-      router.replace("/new-password");
-    } catch (err: any) {
-      setSubmitError(err?.message ?? null);
-    }
-  });
+  const onSubmit = handleSubmit(
+    async (data) => {
+      if (!email) return;
+      setSubmitError(null);
+      try {
+        await verifyPasswordResetOtp({ email, token: data.otp });
+        router.replace("/new-password");
+      } catch (err: any) {
+        setSubmitError(err?.message ?? null);
+      }
+    },
+    (formErrors) => {
+      const firstError = Object.values(formErrors)[0];
+      if (firstError?.message) {
+        AccessibilityInfo.announceForAccessibility(firstError.message as string);
+      }
+    },
+  );
 
   function handleResend() {
     if (!email) return;

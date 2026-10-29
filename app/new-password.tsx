@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
@@ -58,19 +59,27 @@ export default function NewPasswordScreen() {
     mode: "onChange",
   });
 
-  const onSubmit = handleSubmit(async (data) => {
-    setSubmitError(null);
-    try {
-      await updatePassword(data.password);
-      Alert.alert(
-        t("newPassword.successTitle"),
-        t("newPassword.successBody"),
-      );
-      logOut();
-    } catch (err: any) {
-      setSubmitError(err?.message ?? null);
-    }
-  });
+  const onSubmit = handleSubmit(
+    async (data) => {
+      setSubmitError(null);
+      try {
+        await updatePassword(data.password);
+        Alert.alert(
+          t("newPassword.successTitle"),
+          t("newPassword.successBody"),
+        );
+        logOut();
+      } catch (err: any) {
+        setSubmitError(err?.message ?? null);
+      }
+    },
+    (formErrors) => {
+      const firstError = Object.values(formErrors)[0];
+      if (firstError?.message) {
+        AccessibilityInfo.announceForAccessibility(firstError.message as string);
+      }
+    },
+  );
 
   return (
     <LinearGradient

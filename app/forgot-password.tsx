@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
@@ -53,7 +54,15 @@ export default function ForgotPasswordScreen() {
     defaultValues: { email: "" },
   });
 
-  const onSubmit = handleSubmit((data) => requestPasswordReset(data.email));
+  const onSubmit = handleSubmit(
+    (data) => requestPasswordReset(data.email),
+    (formErrors) => {
+      const firstError = Object.values(formErrors)[0];
+      if (firstError?.message) {
+        AccessibilityInfo.announceForAccessibility(firstError.message as string);
+      }
+    },
+  );
 
   // La mutation vit dans AuthProvider (au-dessus du Stack) : sans ce reset,
   // revenir sur cet écran après un envoi réussi réaffiche l'état de succès.

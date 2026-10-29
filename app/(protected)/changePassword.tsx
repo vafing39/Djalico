@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Alert,
   ScrollView,
@@ -70,18 +71,26 @@ export default function ChangePasswordScreen() {
     mode: "onChange",
   });
 
-  const onSubmit = handleSubmit(async (data) => {
-    try {
-      await updatePassword(data.newPassword);
-      Alert.alert(
-        t("settings.alert.passwordChangedTitle"),
-        t("settings.alert.passwordChangedBody"),
-      );
-      router.back();
-    } catch (err: any) {
-      Alert.alert(t("common.error"), err?.message ?? t("settings.alert.cannotUpdatePassword"));
-    }
-  });
+  const onSubmit = handleSubmit(
+    async (data) => {
+      try {
+        await updatePassword(data.newPassword);
+        Alert.alert(
+          t("settings.alert.passwordChangedTitle"),
+          t("settings.alert.passwordChangedBody"),
+        );
+        router.back();
+      } catch (err: any) {
+        Alert.alert(t("common.error"), err?.message ?? t("settings.alert.cannotUpdatePassword"));
+      }
+    },
+    (formErrors) => {
+      const firstError = Object.values(formErrors)[0];
+      if (firstError?.message) {
+        AccessibilityInfo.announceForAccessibility(firstError.message as string);
+      }
+    },
+  );
 
   return (
     <SafeScreen style={styles.container} edges={["left", "right", "bottom"]}>

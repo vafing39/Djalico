@@ -7,12 +7,12 @@ import { z } from "zod";
 import ModalHeader from "@/components/admin/ModalHeader";
 import CategoryLevelPickers from "@/components/admin/CategoryLevelPickers";
 import CoverImagePicker from "@/components/admin/CoverImagePicker";
-import DurationField from "@/components/admin/DurationField";
 import FormField from "@/components/admin/FormField";
 import InstructorPicker from "@/components/admin/InstructorPicker";
 import SafeScreen from "@/components/SafeScreen";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/utils/supabase";
+import { formatDuration } from "@/utils/duration";
 import { useParcours } from "@/hooks/useParcours";
 import { useCourses } from "@/hooks/useCourses";
 import { color, LEVELS } from "@/config/adminTheme";
@@ -26,9 +26,8 @@ function makeParcoursSchema(t: (key: string) => string) {
     categoryId: z.string(),
     instructorId: z.string(),
     level: z.string(),
-    durationHours: z.string(),
-    durationMin: z.string(),
     coverImage: z.string().nullable(),
+    coverImageUrl: z.string(),
     courseIds: z.array(z.string()),
     published: z.boolean(),
   });
@@ -43,9 +42,8 @@ function defaultParcoursValues(): ParcoursFormFields {
     categoryId: "",
     instructorId: "",
     level: LEVELS[0].value,
-    durationHours: "0",
-    durationMin: "0",
     coverImage: null,
+    coverImageUrl: "",
     courseIds: [],
     published: false,
   };
@@ -69,19 +67,6 @@ function CategoryLevelPickerFields({
       categories={categories}
       level={levelField.field.value as TagType}
       setLevel={levelField.field.onChange}
-    />
-  );
-}
-
-function DurationFields({ control }: { control: Control<ParcoursFormFields> }) {
-  const hoursField = useController({ control, name: "durationHours" });
-  const minField = useController({ control, name: "durationMin" });
-  return (
-    <DurationField
-      fields={[
-        { value: hoursField.field.value, onChange: hoursField.field.onChange, unit: "h" },
-        { value: minField.field.value, onChange: minField.field.onChange, unit: "min" },
-      ]}
     />
   );
 }
@@ -112,6 +97,12 @@ export default function ModalView({
     defaultValues: defaultParcoursValues(),
   });
 
+  const courseIdsField = useController({ control, name: "courseIds" });
+  const coverImageUrlField = useController({ control, name: "coverImageUrl" });
+  const totalDurationSeconds = courses
+    .filter((c) => courseIdsField.field.value.includes(c.id))
+    .reduce((sum, c) => sum + c.total_duration_seconds, 0);
+
   const { data: categories = [] } = useQuery<Category[]>({
     queryKey: ["categories"],
     queryFn: async () => {
@@ -141,16 +132,14 @@ export default function ModalView({
   useEffect(() => {
     if (!visible) return;
     if (parcours) {
-      const totalSec = parcours.total_duration_seconds;
       reset({
         title: parcours.title,
         description: parcours.description ?? "",
         categoryId: parcours.category?.id ?? "",
         instructorId: parcours.instructor?.id ?? "",
         level: parcours.tag_type,
-        durationHours: String(Math.floor(totalSec / 3600)),
-        durationMin: String(Math.floor((totalSec % 3600) / 60)),
         coverImage: null,
+        coverImageUrl: parcours.cover_image_url ?? "",
         courseIds: [],
         published: parcours.published,
       });
@@ -167,9 +156,9 @@ export default function ModalView({
 
   const handleSubmit = handleFormSubmit(
     (data) => {
-      const totalDurationSeconds =
-        (parseInt(data.durationHours) || 0) * 3600 +
-        (parseInt(data.durationMin) || 0) * 60;
+      const totalDurationSeconds = courses
+        .filter((c) => data.courseIds.includes(c.id))
+        .reduce((sum, c) => sum + c.total_duration_seconds, 0);
 
       saveParcours({
         editId: isEdit ? parcours!.id : null,
@@ -270,13 +259,20 @@ export default function ModalView({
               )}
             />
 
-            <DurationFields control={control} />
+            <View style={styles.field}>
+              <Text style={styles.sectionLabel}>{t("admin.form.durationTotal")}</Text>
+              <Text style={styles.durationValue}>{formatDuration(totalDurationSeconds)}</Text>
+              <Text style={styles.fieldHint}>{t("admin.form.durationAuto")}</Text>
+            </View>
 
             <Controller
               control={control}
               name="coverImage"
               render={({ field: { value, onChange } }) => (
-                <CoverImagePicker coverImage={value} setCoverImage={onChange} />
+                <CoverImagePicker
+                  coverImage={value ?? (coverImageUrlField.field.value || null)}
+                  setCoverImage={onChange}
+                />
               )}
             />
 
@@ -369,6 +365,7 @@ const styles = StyleSheet.create({
   field: { gap: 7 },
   publishRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionLabel: { fontSize: 13, fontWeight: "700", color: color.textPrimary },
+  durationValue: { fontSize: 15, fontWeight: "700", color: color.textPrimary },
   fieldHint: { fontSize: 12, color: color.textMuted, marginBottom: 6 },
   courseList: { gap: 8 },
   courseRow: {

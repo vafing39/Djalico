@@ -214,6 +214,7 @@ export default function ExploreScreen() {
           <Pressable
             style={styles.filterBtn}
             onPress={() => setFilterVisible(true)}
+            hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
             accessibilityRole="button"
             accessibilityLabel={t("explorer.filterLevel")}
           >
@@ -244,6 +245,7 @@ export default function ExploreScreen() {
             {searchQuery.length > 0 && (
               <Pressable
                 onPress={() => setSearchQuery("")}
+                hitSlop={14}
                 accessibilityRole="button"
                 accessibilityLabel={t("common.clearSearch")}
               >

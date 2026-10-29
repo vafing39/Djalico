@@ -275,6 +275,7 @@ export default function VideoModal({
             <Pressable
               style={styles.floatingClose}
               onPress={handleClose}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               accessibilityRole="button"
               accessibilityLabel={t("common.close")}
             >

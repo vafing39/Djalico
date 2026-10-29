@@ -74,6 +74,7 @@ export default function AdminHeader({
           {searchValue.length > 0 && (
             <Pressable
               onPress={() => onSearchChange("")}
+              hitSlop={13}
               accessibilityRole="button"
               accessibilityLabel={t("common.clearSearch")}
             >

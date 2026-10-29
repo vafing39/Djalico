@@ -452,7 +452,7 @@ export default function LoginScreen() {
                   />
                   <Pressable
                     onPress={() => setShowPassword((v) => !v)}
-                    hitSlop={8}
+                    hitSlop={{ top: 12, bottom: 12, left: 8, right: 12 }}
                     style={styles.eyeBtn}
                     accessibilityRole="button"
                     accessibilityLabel={t(showPassword ? "password.hide" : "password.show")}

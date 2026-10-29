@@ -336,6 +336,7 @@ export default function ParcoursScreen() {
           <Pressable
             style={styles.backBtn}
             onPress={() => router.back()}
+            hitSlop={{ top: 3, bottom: 3, left: 3, right: 3 }}
             accessibilityRole="button"
             accessibilityLabel={t("common.back")}
           >

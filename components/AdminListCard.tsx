@@ -154,6 +154,7 @@ export default function AdminListCard({
         <Pressable
           style={[styles.actionBtn, { backgroundColor: "#E9F2FF" }]}
           onPress={onEdit}
+          hitSlop={{ top: 3, bottom: 3, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel={t("common.edit")}
         >
@@ -162,6 +163,7 @@ export default function AdminListCard({
         <Pressable
           style={[styles.actionBtn, { backgroundColor: "#FFE7E7" }]}
           onPress={onDelete}
+          hitSlop={{ top: 3, bottom: 3, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel={t("common.delete")}
         >

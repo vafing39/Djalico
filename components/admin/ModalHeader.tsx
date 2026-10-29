@@ -45,6 +45,7 @@ export default function ModalHeader({
         style={[styles.closeBtn, isBusy && styles.closeBtnDisabled]}
         onPress={onClose}
         disabled={isBusy}
+        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
         accessibilityRole="button"
         accessibilityLabel={t("common.close")}
       >

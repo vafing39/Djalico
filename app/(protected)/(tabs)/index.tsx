@@ -320,6 +320,7 @@ export default function HomeScreen() {
             {searchQuery.length > 0 && (
               <Pressable
                 onPress={() => setSearchQuery("")}
+                hitSlop={14}
                 accessibilityRole="button"
                 accessibilityLabel={t("common.clearSearch")}
               >

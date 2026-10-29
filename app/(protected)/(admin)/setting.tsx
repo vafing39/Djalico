@@ -547,6 +547,7 @@ export default function Setting() {
               <Pressable
                 style={auditModalStyles.closeBtn}
                 onPress={() => setAuditModalVisible(false)}
+                hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
                 accessibilityRole="button"
                 accessibilityLabel={t("common.close")}
               >

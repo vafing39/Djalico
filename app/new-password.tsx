@@ -165,6 +165,8 @@ export default function NewPasswordScreen() {
                         onPress={() => setShowPassword((v) => !v)}
                         hitSlop={8}
                         style={styles.eyeBtn}
+                        accessibilityRole="button"
+                        accessibilityLabel={t(showPassword ? "password.hide" : "password.show")}
                       >
                         <Ionicons
                           name={showPassword ? "eye-off-outline" : "eye-outline"}

@@ -308,6 +308,8 @@ export default function OnboardingScreen() {
                   ]}
                   onPress={handleBack}
                   disabled={completeOnboardingPending}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("common.back")}
                 >
                   <Ionicons
                     name="arrow-back"

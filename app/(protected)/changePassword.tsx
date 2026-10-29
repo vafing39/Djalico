@@ -87,7 +87,12 @@ export default function ChangePasswordScreen() {
     <SafeScreen style={styles.container} edges={["left", "right", "bottom"]}>
       <StatusBar style="light" />
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+        >
           <ChevronLeft size={20} color={COLORS.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t("settings.passwordModal.title")}</Text>

@@ -48,13 +48,19 @@ export default function AdminListCard({
   const thumbnailInner = (
     <>
       {imageUrl ? (
-        <Image source={{ uri: imageUrl }} style={styles.thumbnail} />
+        <Image source={{ uri: imageUrl }} style={styles.thumbnail} accessibilityLabel={title} />
       ) : (
         <View style={[styles.thumbnail, styles.thumbnailPlaceholder]} />
       )}
       {durationBadge ? (
         <View style={styles.durationBadge}>
-          <Ionicons name="time-outline" size={9} color="#fff" />
+          <Ionicons
+            name="time-outline"
+            size={9}
+            color="#fff"
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
           <Text style={styles.durationText}>{durationBadge}</Text>
         </View>
       ) : null}
@@ -75,6 +81,8 @@ export default function AdminListCard({
             { width: thumbnailWidth, height: thumbnailHeight },
           ]}
           onPress={onPlay}
+          accessibilityRole="button"
+          accessibilityLabel={`${t("common.play")} ${title}`}
         >
           {thumbnailInner}
         </Pressable>
@@ -102,7 +110,13 @@ export default function AdminListCard({
         </View>
         {instructor ? (
           <Text style={styles.instructor}>
-            <Ionicons name="person-outline" size={11} color={color.textMuted} />{" "}
+            <Ionicons
+              name="person-outline"
+              size={11}
+              color={color.textMuted}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            />{" "}
             {instructor}
           </Text>
         ) : null}
@@ -112,10 +126,20 @@ export default function AdminListCard({
           </Text>
         ) : null}
         <View style={styles.meta}>
-          <Ionicons name={metaIcon} size={11} color={color.textMuted} />
+          <Ionicons
+            name={metaIcon}
+            size={11}
+            color={color.textMuted}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
           <Text style={styles.metaText}>{metaText}</Text>
           {published === true ? (
-            <View style={[styles.publishedDot, { backgroundColor: color.green }]} />
+            <View
+              style={[styles.publishedDot, { backgroundColor: color.green }]}
+              accessible
+              accessibilityLabel={t("admin.common.published")}
+            />
           ) : published === false ? (
             <View style={[styles.publishedBadge, { backgroundColor: color.border }]}>
               <Text style={[styles.publishedBadgeText, { color: color.textMuted }]}>
@@ -130,12 +154,16 @@ export default function AdminListCard({
         <Pressable
           style={[styles.actionBtn, { backgroundColor: "#E9F2FF" }]}
           onPress={onEdit}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.edit")}
         >
           <Ionicons name="create-outline" size={16} color="#1E88E5" />
         </Pressable>
         <Pressable
           style={[styles.actionBtn, { backgroundColor: "#FFE7E7" }]}
           onPress={onDelete}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.delete")}
         >
           <Ionicons name="trash-outline" size={16} color={color.red} />
         </Pressable>

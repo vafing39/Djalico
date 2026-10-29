@@ -56,7 +56,13 @@ export default function AdminHeader({
 
       {hasSearch && (
         <View style={styles.searchContainer}>
-          <Ionicons name="search" size={18} color="rgba(255,255,255,0.5)" />
+          <Ionicons
+            name="search"
+            size={18}
+            color="rgba(255,255,255,0.5)"
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
           <TextInput
             placeholder={resolvedSearchPlaceholder}
             placeholderTextColor="rgba(255,255,255,0.4)"
@@ -66,7 +72,11 @@ export default function AdminHeader({
             returnKeyType="search"
           />
           {searchValue.length > 0 && (
-            <Pressable onPress={() => onSearchChange("")}>
+            <Pressable
+              onPress={() => onSearchChange("")}
+              accessibilityRole="button"
+              accessibilityLabel={t("common.clearSearch")}
+            >
               <Ionicons name="close-circle" size={18} color="rgba(255,255,255,0.5)" />
             </Pressable>
           )}

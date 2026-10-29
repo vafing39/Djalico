@@ -345,6 +345,8 @@ export default function LoginScreen() {
                 <Image
                   source={require("@/assets/images/icon.png")}
                   style={styles.logo}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
                 />
               </View>
               <Text style={styles.appName}>Djalico</Text>
@@ -452,6 +454,8 @@ export default function LoginScreen() {
                     onPress={() => setShowPassword((v) => !v)}
                     hitSlop={8}
                     style={styles.eyeBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel={t(showPassword ? "password.hide" : "password.show")}
                   >
                     <Ionicons
                       name={showPassword ? "eye-off-outline" : "eye-outline"}

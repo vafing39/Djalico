@@ -327,13 +327,18 @@ export default function ParcoursScreen() {
         {/* ── Hero ── */}
         <View style={styles.heroWrap}>
           {heroImage ? (
-            <Image source={{ uri: heroImage }} style={styles.heroImage} />
+            <Image source={{ uri: heroImage }} style={styles.heroImage} accessibilityLabel={heroTitle} />
           ) : (
             <View style={[styles.heroImage, { backgroundColor: color.deepBlue }]} />
           )}
           <LinearGradient colors={["rgba(14,43,69,0.15)", "rgba(14,43,69,0.78)"]} style={styles.heroGradient} />
 
-          <Pressable style={styles.backBtn} onPress={() => router.back()}>
+          <Pressable
+            style={styles.backBtn}
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel={t("common.back")}
+          >
             <Feather name="arrow-left" size={18} color="#fff" />
           </Pressable>
 

@@ -72,6 +72,8 @@ export default function ForgotPasswordScreen() {
           onPress={() => router.back()}
           hitSlop={12}
           style={styles.backBtn}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
         >
           <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
         </Pressable>

@@ -211,7 +211,12 @@ export default function ExploreScreen() {
               {t("explorer.title")} <Text style={styles.headerTitleAccent}>{t("explorer.titleAccent")}</Text>
             </Text>
           </View>
-          <Pressable style={styles.filterBtn} onPress={() => setFilterVisible(true)}>
+          <Pressable
+            style={styles.filterBtn}
+            onPress={() => setFilterVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t("explorer.filterLevel")}
+          >
             <Feather name="sliders" size={18} color="#fff" />
             {filterLevel !== null && <View style={styles.filterBadge} />}
           </Pressable>
@@ -220,7 +225,13 @@ export default function ExploreScreen() {
         {/* ── Search ── */}
         <View style={styles.searchWrap}>
           <View style={styles.searchBox}>
-            <Feather name="search" size={17} color={color.softGray} />
+            <Feather
+              name="search"
+              size={17}
+              color={color.softGray}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            />
             <TextInput
               placeholder={t("explorer.searchPlaceholder")}
               placeholderTextColor={color.softGray}
@@ -231,7 +242,11 @@ export default function ExploreScreen() {
               autoCorrect={false}
             />
             {searchQuery.length > 0 && (
-              <Pressable onPress={() => setSearchQuery("")}>
+              <Pressable
+                onPress={() => setSearchQuery("")}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.clearSearch")}
+              >
                 <Feather name="x" size={15} color={color.softGray} />
               </Pressable>
             )}

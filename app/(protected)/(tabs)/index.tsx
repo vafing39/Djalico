@@ -269,7 +269,7 @@ export default function HomeScreen() {
           <View style={styles.headerTop}>
             <View style={styles.profileRow}>
               {avatarUri ? (
-                <Image source={{ uri: avatarUri }} style={styles.avatar} />
+                <Image source={{ uri: avatarUri }} style={styles.avatar} accessibilityLabel={userName} />
               ) : (
                 <View style={[styles.avatar, styles.avatarPlaceholder]}>
                   <Text style={styles.avatarInitial}>
@@ -301,7 +301,13 @@ export default function HomeScreen() {
           </Animated.Text>
 
           <View style={styles.searchBox}>
-            <Feather name="search" size={18} color={color.softGray} />
+            <Feather
+              name="search"
+              size={18}
+              color={color.softGray}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            />
             <TextInput
               placeholder={t("home.searchPlaceholder")}
               placeholderTextColor={color.softGray}
@@ -312,7 +318,11 @@ export default function HomeScreen() {
               autoCorrect={false}
             />
             {searchQuery.length > 0 && (
-              <Pressable onPress={() => setSearchQuery("")}>
+              <Pressable
+                onPress={() => setSearchQuery("")}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.clearSearch")}
+              >
                 <Feather name="x" size={16} color={color.softGray} />
               </Pressable>
             )}
@@ -391,6 +401,7 @@ export default function HomeScreen() {
                         <Image
                           source={{ uri: item.image }}
                           style={styles.resumeThumb}
+                          accessibilityLabel={item.title}
                         />
                       ) : (
                         <View

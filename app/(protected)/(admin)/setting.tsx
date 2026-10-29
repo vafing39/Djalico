@@ -547,6 +547,8 @@ export default function Setting() {
               <Pressable
                 style={auditModalStyles.closeBtn}
                 onPress={() => setAuditModalVisible(false)}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.close")}
               >
                 <Ionicons name="close" size={20} color={color.textPrimary} />
               </Pressable>

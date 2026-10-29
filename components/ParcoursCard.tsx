@@ -44,7 +44,7 @@ export default function ParcoursCard({
       >
         <View style={styles.thumbWrap}>
           {item.image ? (
-            <Image source={{ uri: item.image }} style={styles.thumbImage} />
+            <Image source={{ uri: item.image }} style={styles.thumbImage} accessibilityLabel={item.title} />
           ) : (
             <View style={[styles.thumbImage, { backgroundColor: color.deepBlue }]} />
           )}

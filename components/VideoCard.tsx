@@ -16,7 +16,7 @@ export function VideoCard({
   return (
     <Pressable style={styles.videoCard} onPress={onPress}>
       <View style={styles.videoThumb}>
-        <Image source={{ uri: item.image }} style={styles.videoThumbImg} />
+        <Image source={{ uri: item.image }} style={styles.videoThumbImg} accessibilityLabel={item.title} />
         <View style={styles.playBtn}>
           <View style={styles.playTriangle} />
         </View>

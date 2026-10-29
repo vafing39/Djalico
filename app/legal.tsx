@@ -56,7 +56,12 @@ export default function LegalScreen() {
         end={{ x: 1, y: 1 }}
         style={[styles.header, { paddingTop: insets.top + 14 }]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+        >
           <Ionicons name="chevron-back" size={20} color={C.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={2}>

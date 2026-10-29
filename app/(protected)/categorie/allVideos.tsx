@@ -16,7 +16,12 @@ function Header({ count, title }: { count: number; title?: string }) {
   const { t } = useLanguage();
   return (
     <View style={styles.headerWrap}>
-      <Pressable style={styles.backBtn} onPress={() => router.back()}>
+      <Pressable
+        style={styles.backBtn}
+        onPress={() => router.back()}
+        accessibilityRole="button"
+        accessibilityLabel={t("common.back")}
+      >
         <Feather name="arrow-left" size={18} color="#fff" />
       </Pressable>
       <View style={styles.header}>

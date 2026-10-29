@@ -82,6 +82,8 @@ export default function RegisterScreen() {
           onPress={() => router.back()}
           hitSlop={12}
           style={styles.backBtn}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
         >
           <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
         </Pressable>
@@ -225,6 +227,8 @@ export default function RegisterScreen() {
                         onPress={() => setShowPassword((v) => !v)}
                         hitSlop={8}
                         style={styles.eyeBtn}
+                        accessibilityRole="button"
+                        accessibilityLabel={t(showPassword ? "password.hide" : "password.show")}
                       >
                         <Ionicons
                           name={showPassword ? "eye-off-outline" : "eye-outline"}

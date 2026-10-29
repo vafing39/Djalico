@@ -234,6 +234,8 @@ export default function VideoModal({
                 style={styles.closeButton}
                 onPress={handleClose}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.close")}
               >
                 <Text style={styles.closeIcon}>✕</Text>
               </TouchableOpacity>
@@ -270,7 +272,12 @@ export default function VideoModal({
 
           {/* Landscape: floating close button over the video */}
           {isLandscape && (
-            <Pressable style={styles.floatingClose} onPress={handleClose}>
+            <Pressable
+              style={styles.floatingClose}
+              onPress={handleClose}
+              accessibilityRole="button"
+              accessibilityLabel={t("common.close")}
+            >
               <Text style={styles.closeIcon}>✕</Text>
             </Pressable>
           )}

@@ -293,6 +293,7 @@ export default function Home() {
               <Image
                 source={{ uri: profile.avatar_url }}
                 style={styles.avatar}
+                accessibilityLabel={profile?.name ?? undefined}
               />
             ) : (
               <View style={[styles.avatar, styles.avatarPlaceholder]}>

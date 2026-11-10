@@ -305,9 +305,6 @@ export const translations = {
     "parcours.lessonsCompleted": "leçons complétées",
 
     // ── Admin — home (admin/home.tsx) ─────────────────────────────────────────
-    "admin.home.greeting.morning": "Bonjour",
-    "admin.home.greeting.afternoon": "Bon après-midi",
-    "admin.home.greeting.evening": "Bonsoir",
     "admin.home.summary": "Voici un résumé de ton activité aujourd'hui",
     "admin.home.kpi.users": "Utilisateurs",
     "admin.home.kpi.videos": "Vidéos",
@@ -808,9 +805,6 @@ export const translations = {
     "parcours.lessonsCompleted": "lessons completed",
 
     // ── Admin — home ──────────────────────────────────────────────────────────
-    "admin.home.greeting.morning": "Good morning",
-    "admin.home.greeting.afternoon": "Good afternoon",
-    "admin.home.greeting.evening": "Good evening",
     "admin.home.summary": "Here is a summary of your activity today",
     "admin.home.kpi.users": "Users",
     "admin.home.kpi.videos": "Videos",

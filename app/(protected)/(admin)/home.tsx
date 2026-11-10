@@ -55,13 +55,6 @@ type ActivityEvent = {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function getGreeting(t: (key: string) => string) {
-  const h = new Date().getHours();
-  if (h < 12) return t("admin.home.greeting.morning");
-  if (h < 18) return t("admin.home.greeting.afternoon");
-  return t("admin.home.greeting.evening");
-}
-
 function getFormattedDate(language: string) {
   return new Date().toLocaleDateString(language === "en" ? "en-US" : "fr-FR", {
     weekday: "long",
@@ -304,8 +297,6 @@ export default function Home() {
             )}
           </View>
 
-          <Text style={styles.greeting}>{getGreeting(t)},</Text>
-          <Text style={styles.name}>{profile?.name ?? "—"} 👋</Text>
           <Text style={styles.subtitle}>{t("admin.home.summary")}</Text>
 
           <View style={styles.summaryStrip}>
@@ -473,14 +464,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   avatarInitial: { fontSize: 18, fontWeight: "800", color: color.yellow },
-  greeting: { fontSize: 16, color: "rgba(255,255,255,0.6)", fontWeight: "500" },
-  name: {
-    fontSize: 30,
-    fontWeight: "800",
-    color: color.white,
-    letterSpacing: -0.5,
-    marginTop: 2,
-  },
   subtitle: {
     fontSize: 13,
     color: "rgba(255,255,255,0.5)",

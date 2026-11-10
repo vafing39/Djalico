@@ -106,7 +106,7 @@ export const LEGAL_CONTENT: Record<"fr" | "en", LegalLocale> = {
 
     privacy: {
       heading: "Politique de confidentialité",
-      updated: "Dernière mise à jour : 1er janvier 2025",
+      updated: "Dernière mise à jour : 1er janvier 2025 — version également disponible sur www.djalicosamb.fr/politique-de-confidentialite",
       sections: [
         {
           title: "Qui sommes-nous ?",
@@ -284,7 +284,7 @@ export const LEGAL_CONTENT: Record<"fr" | "en", LegalLocale> = {
 
     privacy: {
       heading: "Privacy Policy",
-      updated: "Last updated: 1 January 2025",
+      updated: "Last updated: 1 January 2025 — also available at www.djalicosamb.fr/politique-de-confidentialite",
       sections: [
         {
           title: "Who we are",

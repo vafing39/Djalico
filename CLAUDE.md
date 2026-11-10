@@ -13,16 +13,16 @@ expo lint           # run ESLint
 
 ## Architecture
 
-**Djalico** is an Expo / React Native app for online music education, backed by a WordPress REST API at `djalico.com`. Package manager is **yarn**. Routing uses **expo-router** (file-based).
+**Djalico** is an Expo / React Native app for online music education, backed by Supabase (Postgres, Auth, Storage, Edge Functions — see `utils/supabase.ts`). Package manager is **yarn**. Routing uses **expo-router** (file-based).
 
 ### Route tree
 
 ```
 app/
-├── _layout.tsx              # Root: ThemeProvider + LanguageProvider
+├── _layout.tsx              # Root: QueryClientProvider + LanguageProvider + CguVersionProvider + AuthProvider, then the data-context providers (category/instructor/video/parcours/course/user/lesson/saved)
 ├── login.tsx                # Login screen
 └── (protected)/
-    ├── _layout.tsx          # Auth gate (Stack); currently hardcodes loggedUser = true → redirects to admin
+    ├── _layout.tsx          # Auth gate (Stack): session + profile status (onboarding/pending_review/active) + CGU-acceptance gating, via useAuth()/useCguVersion()
     ├── (tabs)/              # User tab bar: Accueil, Explorer, Mes cours, Sauvegardes, Profil
     ├── (admin)/             # Admin tab bar: Home, Gestion vidéo, Gestion utilisateur, Settings
     └── categorie/           # Browse screens: allParcoursScreen, parcoursScreen, allVideos
@@ -30,11 +30,11 @@ app/
 
 ### Contexts
 
-| File                           | Purpose                                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `contexts/authContext.tsx`     | `isLoggedIn`, `isAdmin`, `logIn/logOut` helpers, persisted to AsyncStorage                        |
-| `contexts/LanguageContext.tsx` | `t(key)` i18n helper, supports fr/en/es/de/it/pt, persisted to AsyncStorage                       |
-| `contexts/api.tsx`             | `logIn(username, password)` (JWT → AsyncStorage) and `fetchUsers()` — calls WordPress WP REST API |
+| File                            | Purpose                                                                                              |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `contexts/authContext.tsx`      | `session`, `profile`, `isAdmin`, `isLoading`, `hasAcceptedCgu`, plus `login`/`register`/`logOut`/`acceptCgu`/etc. mutations — wraps Supabase Auth, session persisted via AsyncStorage |
+| `contexts/LanguageContext.tsx`  | `t(key)` i18n helper, supports fr/en (see `constants/translations.ts`), persisted to AsyncStorage    |
+| `contexts/cguVersionContext.tsx`| Current CGU version/content from `cgu_versions`; mounted above `AuthProvider`, which consumes it     |
 
 ### Color system
 
@@ -63,11 +63,11 @@ All forms in the app use **react-hook-form** (`useForm`) paired with **zod** via
 
 `components/Archives/` holds old default Expo template components. They are kept for reference but should not be used in new screens. The exception is `HapticTab`, which is still imported by both tab `_layout.tsx` files.
 
-### Current state / known placeholders
+### Current state / known gaps
 
-- `contexts/api.tsx` `logIn` has an empty fetch URL — the WordPress JWT endpoint is not yet wired
-- `(protected)/_layout.tsx` bypasses real auth (`loggedUser = true`) and always redirects to admin
-- Home screen data (categories, featured courses, videos) is hardcoded mock data, not fetched from the API
+- No crash/error reporting SDK (Sentry, etc.) is wired up — a production crash is currently invisible to the developer.
+- The `notify-user` Edge Function (sign-in alert / password-changed email) requires a `RESEND_API_KEY` secret set via `supabase secrets set` or the Dashboard — it no-ops silently if unset, so confirm it's configured if those emails are expected to send.
+- `videos`/`courses`/`parcours` RLS policies require an authenticated session even for `published` rows — logged-out users can't browse the catalog before signing up. Confirm this matches intended product behavior.
 
 ### Prerequisite
 

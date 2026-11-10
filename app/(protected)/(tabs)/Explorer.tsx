@@ -256,17 +256,14 @@ export default function ExploreScreen() {
         </View>
 
         {/* ── Tabs ── */}
-        <ScrollView
-          horizontal
-          style={styles.tabsScroll}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.tabsRow]}
-        >
+        <View style={styles.tabsRow}>
           {TABS.map((tab) => (
             <Pressable
               key={tab}
               style={[styles.tab, activeTab === tab && styles.tabActive]}
               onPress={() => setActiveTab(tab)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: activeTab === tab }}
             >
               <Text
                 style={[
@@ -278,7 +275,7 @@ export default function ExploreScreen() {
               </Text>
             </Pressable>
           ))}
-        </ScrollView>
+        </View>
 
         {/* ── Scrollable content ── */}
         <ScrollView
@@ -542,17 +539,16 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: 14, color: color.deepBlue },
 
   // Tabs
-  tabsScroll: { flexGrow: 0 },
   tabsRow: {
-    paddingHorizontal: 24,
-    gap: 0,
-    marginBottom: 0,
-    alignItems: "center",
+    flexDirection: "row",
+    marginHorizontal: 24,
     borderBottomWidth: 1.5,
     borderBottomColor: "rgba(14,43,69,0.07)",
   },
   tab: {
+    paddingTop: 5,
     paddingBottom: 10,
+    paddingHorizontal: 5,
     marginRight: 22,
     borderBottomWidth: 2.5,
     borderBottomColor: "transparent",
@@ -563,7 +559,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     color: color.deepBlue,
-    padding: 5,
+    lineHeight: 20,
+    includeFontPadding: false,
   },
   tabTextActive: { color: color.deepBlue },
 

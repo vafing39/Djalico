@@ -227,7 +227,7 @@ export default function ExploreScreen() {
           <View style={styles.searchBox}>
             <Feather
               name="search"
-              size={17}
+              size={16}
               color={color.softGray}
               accessibilityElementsHidden
               importantForAccessibility="no"
@@ -518,14 +518,14 @@ const styles = StyleSheet.create({
   },
 
   // Search
-  searchWrap: { paddingHorizontal: 24, marginBottom: 18 },
+  searchWrap: { paddingHorizontal: 24, marginBottom: 14 },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#fff",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    height: 44,
     gap: 10,
     borderWidth: 1,
     borderColor: "rgba(14,43,69,0.06)",
@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 2,
   },
-  searchInput: { flex: 1, fontSize: 14, color: color.deepBlue },
+  searchInput: { flex: 1, height: "100%", paddingVertical: 0, fontSize: 14, color: color.deepBlue },
 
   // Tabs
   tabsRow: {

@@ -174,7 +174,6 @@ export const translations = {
     "acceptCgu.logout": "Se déconnecter",
 
     // ── Home (tabs/index.tsx) ─────────────────────────────────────────────────
-    "home.greeting": "Bonjour 👋",
     "home.headline": "Transforme tes instants en",
     "home.headlineAccent": "mélodie",
     "home.searchPlaceholder": "Instrument, vidéo, cours…",
@@ -679,7 +678,6 @@ export const translations = {
     "acceptCgu.logout": "Sign out",
 
     // ── Home ──────────────────────────────────────────────────────────────────
-    "home.greeting": "Hello 👋",
     "home.headline": "Turn your moments into",
     "home.headlineAccent": "melody",
     "home.searchPlaceholder": "Instrument, video, course…",

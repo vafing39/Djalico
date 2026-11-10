@@ -271,7 +271,6 @@ export default function HomeScreen() {
                 </View>
               )}
               <View style={{ marginLeft: 10 }}>
-                <Text style={styles.greetingSmall}>{t("home.greeting")}</Text>
                 <Text style={styles.greetingName}>{userName}</Text>
               </View>
             </View>
@@ -296,7 +295,7 @@ export default function HomeScreen() {
           <View style={styles.searchBox}>
             <Feather
               name="search"
-              size={18}
+              size={16}
               color={color.softGray}
               accessibilityElementsHidden
               importantForAccessibility="no"
@@ -559,7 +558,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   avatarInitial: { fontSize: 18, fontWeight: "700", color: "#fff" },
-  greetingSmall: { fontSize: 12, color: color.softGray },
   greetingName: {
     fontSize: 15,
     fontWeight: "600",
@@ -595,9 +593,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#fff",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    height: 44,
     gap: 10,
     shadowColor: "#000",
     shadowOpacity: 0.06,
@@ -607,7 +605,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(14,43,69,0.06)",
   },
-  searchInput: { flex: 1, fontSize: 14, color: color.deepBlue },
+  searchInput: { flex: 1, height: "100%", paddingVertical: 0, fontSize: 14, color: color.deepBlue },
 
   // Scroll
   scrollContent: { paddingTop: 8, paddingBottom: 20 },

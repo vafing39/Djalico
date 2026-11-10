@@ -58,7 +58,7 @@ export default function AdminHeader({
         <View style={styles.searchContainer}>
           <Ionicons
             name="search"
-            size={18}
+            size={16}
             color="rgba(255,255,255,0.5)"
             accessibilityElementsHidden
             importantForAccessibility="no"
@@ -137,13 +137,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "rgba(255,255,255,0.1)",
-    borderRadius: 14,
+    borderRadius: 12,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    height: 44,
     gap: 8,
   },
   searchInput: {
     flex: 1,
+    height: "100%",
+    paddingVertical: 0,
     fontSize: 14,
     color: color.white,
   },

@@ -86,6 +86,8 @@ export function CourseProvider({ children }: PropsWithChildren) {
       queryClient.setQueryData<Course[]>(["courses"], (old = []) =>
         old.filter((c) => c.id !== id),
       );
+      // Parcours totals are recomputed by DB triggers
+      queryClient.invalidateQueries({ queryKey: ["parcours"] });
     },
   });
 

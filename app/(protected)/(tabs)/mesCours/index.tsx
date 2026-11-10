@@ -1,3 +1,4 @@
+import { formatDuration } from "@/utils/duration";
 import { color } from "@/config/color";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -31,14 +32,6 @@ const TAG_STYLES = {
   intermediate: { bg: "rgba(29,158,117,0.12)",  text: "#0F6E56", dot: "#1D9E75"       },
   beginner:     { bg: "rgba(181,212,244,0.4)",   text: "#185FA5", dot: "#3A8FD4"       },
 };
-
-function formatDuration(seconds: number): string {
-  if (!seconds) return "—";
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  if (h === 0) return `${m}min`;
-  return `${h}h${m > 0 ? ` ${m}min` : ""}`;
-}
 
 // ─── ActiveCourseCard ─────────────────────────────────────────────────────────
 

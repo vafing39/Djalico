@@ -1,3 +1,4 @@
+import { formatDuration } from "@/utils/duration";
 import { FeaturedCard } from "@/components/FeaturedCard";
 import { VideoCard } from "@/components/VideoCard";
 import VideoModal from "@/components/VideoModal";
@@ -43,14 +44,6 @@ const CATEGORY_GRADIENTS: Record<string, [string, string]> = {
 const DEFAULT_GRADIENT: [string, string] = ["#0E2B45", "#1A5F9A"];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatDuration(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  if (h > 0 && m > 0) return `${h}h ${m}min`;
-  if (h > 0) return `${h}h`;
-  return `${m} min`;
-}
 
 function timeAgo(
   dateStr: string,

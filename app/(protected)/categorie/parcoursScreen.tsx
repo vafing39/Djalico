@@ -1,3 +1,4 @@
+import { formatDuration } from "@/utils/duration";
 import { color } from "@/config/color";
 import VideoModal from "@/components/VideoModal";
 import { Feather } from "@expo/vector-icons";
@@ -47,7 +48,7 @@ const TAG_STYLES = {
   beginner:     { bg: "rgba(181,212,244,0.4)",  text: "#185FA5",  dot: "#3A8FD4"        },
 };
 
-function formatDuration(seconds: number): string {
+function formatLessonDuration(seconds: number): string {
   if (!seconds) return "—";
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
@@ -65,7 +66,7 @@ function toRenderLesson(lesson: Lesson, progress: VideoProgressStore): RenderLes
     videoId: lesson.video_id,
     index: lesson.index,
     title: lesson.title,
-    duration: formatDuration(lesson.duration_seconds),
+    duration: formatLessonDuration(lesson.duration_seconds),
     status,
     url: lesson.video?.url ?? "",
   };

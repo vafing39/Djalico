@@ -72,6 +72,9 @@ export function LessonProvider({ children }: PropsWithChildren) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lessons"] });
+      // Course/parcours totals are recomputed by DB triggers when lessons change
+      queryClient.invalidateQueries({ queryKey: ["courses"] });
+      queryClient.invalidateQueries({ queryKey: ["parcours"] });
     },
   });
 

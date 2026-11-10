@@ -90,6 +90,13 @@ export function VideoProvider({ children }: PropsWithChildren) {
     await queryClient.refetchQueries({ queryKey: ["videos"] });
   };
 
+  // Lesson snapshots and course/parcours totals derive from video durations (DB triggers)
+  const invalidateDurationDependents = () => {
+    queryClient.invalidateQueries({ queryKey: ["lessons"] });
+    queryClient.invalidateQueries({ queryKey: ["courses"] });
+    queryClient.invalidateQueries({ queryKey: ["parcours"] });
+  };
+
   // ── Video progress ──────────────────────────────────────────────────────────
 
   const { data: videoProgress = {}, isLoading: progressLoading } =
@@ -206,6 +213,7 @@ export function VideoProvider({ children }: PropsWithChildren) {
       queryClient.setQueryData<Video[]>(["videos"], (old = []) =>
         old.filter((v) => v.id !== id),
       );
+      invalidateDurationDependents();
     },
   });
 
@@ -307,6 +315,8 @@ export function VideoProvider({ children }: PropsWithChildren) {
       } else {
         // Edit: refetch to get updated data
         queryClient.refetchQueries({ queryKey: ["videos"] });
+        // A duration change cascades to lessons/courses/parcours via DB triggers
+        invalidateDurationDependents();
       }
     },
   });

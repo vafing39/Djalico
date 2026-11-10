@@ -14,7 +14,10 @@ const ROLE_COLORS: Record<User["role"], { text: string; bg: string }> = {
   admin: { text: "#C62828", bg: color.redLight },
 };
 
-const STATUS_COLORS: Record<"pending_review" | "onboarding", { text: string; bg: string }> = {
+const STATUS_COLORS: Record<
+  "pending_review" | "onboarding",
+  { text: string; bg: string }
+> = {
   pending_review: { text: "#92610A", bg: "#FFF3CD" },
   onboarding: { text: color.textMuted, bg: color.border },
 };
@@ -91,8 +94,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: color.paleBlue,
-    padding: 16,
+    backgroundColor: color.card,
+    padding: 11,
     borderRadius: 16,
     shadowColor: color.navy,
     shadowOpacity: 0.05,

@@ -24,10 +24,12 @@ export function InstructorProvider({ children }: PropsWithChildren) {
   const { data, isLoading, error, refetch } = useQuery<Instructor[]>({
     queryKey: ["instructors"],
     queryFn: async () => {
+      // `instructors` is a view exposing only id/name/avatar_url of staff
+      // (admin + professeur) users — readable by every signed-in user, unlike
+      // `users`, whose RLS only returns the caller's own row to non-admins.
       const { data, error } = await supabase
-        .from("users")
+        .from("instructors")
         .select("id, name")
-        .in("role", ["professeur", "admin"])
         .order("name");
       if (error) throw error;
       return data;

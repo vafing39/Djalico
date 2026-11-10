@@ -67,7 +67,7 @@ export function ParcoursProvider({ children }: PropsWithChildren) {
       const { data, error } = await supabase
         .from("parcours")
         .select(
-          "*, category:categories(id, title, emoji), instructor:users(id, name, avatar_url)",
+          "*, category:categories(id, title, emoji), instructor:instructor(id, name, avatar_url)",
         )
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -149,7 +149,7 @@ export function ParcoursProvider({ children }: PropsWithChildren) {
           .update(payload)
           .eq("id", input.editId)
           .select(
-            "*, category:categories(id, title, emoji), instructor:users(id, name, avatar_url)",
+            "*, category:categories(id, title, emoji), instructor:instructor(id, name, avatar_url)",
           )
           .single();
         if (error) throw error;
@@ -165,7 +165,7 @@ export function ParcoursProvider({ children }: PropsWithChildren) {
           .from("parcours")
           .insert(payload)
           .select(
-            "*, category:categories(id, title, emoji), instructor:users(id, name, avatar_url)",
+            "*, category:categories(id, title, emoji), instructor:instructor(id, name, avatar_url)",
           )
           .single();
         if (error) throw error;

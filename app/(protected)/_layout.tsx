@@ -3,8 +3,11 @@ import { useCguVersion } from "@/hooks/useCguVersion";
 import { Redirect, Stack, usePathname, useSegments } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 
+const ADMIN_ONLY_ROUTES = ["home", "gestionUser"];
+
 export default function ProtectedLayout() {
-  const { session, isLoading, isAdmin, profile, hasAcceptedCgu } = useAuth();
+  const { session, isLoading, isAdmin, isProfessor, isStaff, profile, hasAcceptedCgu } =
+    useAuth();
   const { isLoading: cguVersionLoading } = useCguVersion();
   const pathname = usePathname();
   const segments = useSegments();
@@ -19,10 +22,20 @@ export default function ProtectedLayout() {
 
   if (!session) return <Redirect href="/login" />;
 
-  // Non-admins must never reach the (admin) route group, no matter how they
-  // got there (deep link, guessed URL, stale navigation state).
-  if (!isAdmin && (segments as string[]).includes("(admin)")) {
+  // Only staff (admins + professors) may reach the (admin) route group, no
+  // matter how they got there (deep link, guessed URL, stale navigation state).
+  if (!isStaff && (segments as string[]).includes("(admin)")) {
     return <Redirect href="/(protected)/(tabs)" />;
+  }
+
+  // Professors manage content only: the dashboard and user management stay
+  // admin-only (users RLS would return just their own row anyway).
+  if (
+    isProfessor &&
+    (segments as string[]).includes("(admin)") &&
+    ADMIN_ONLY_ROUTES.some((route) => (segments as string[]).includes(route))
+  ) {
+    return <Redirect href="/(protected)/(admin)/gestionVideo" />;
   }
 
   // Everyone — admins included — must have accepted the current CGU version

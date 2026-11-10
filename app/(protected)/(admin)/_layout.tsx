@@ -3,10 +3,14 @@ import { Tabs } from "expo-router";
 import { HapticTab } from "@/components/Archives/HapticTab";
 import { IconSymbol } from "@/components/ui/IconSymbol";
 import { color } from "@/config/adminTheme";
+import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export default function AdminLayout() {
   const { t } = useLanguage();
+  // Professors share this area but only manage content: Home (dashboard) and
+  // Gestion utilisateur stay admin-only (also enforced in (protected)/_layout).
+  const { isProfessor } = useAuth();
 
   return (
     <Tabs
@@ -21,6 +25,7 @@ export default function AdminLayout() {
       <Tabs.Screen
         name="home"
         options={{
+          href: isProfessor ? null : undefined,
           title: t("admin.tabs.home"),
           tabBarIcon: ({ color }) => (
             <IconSymbol size={28} name="house.fill" color={color} />
@@ -57,6 +62,7 @@ export default function AdminLayout() {
       <Tabs.Screen
         name="gestionUser"
         options={{
+          href: isProfessor ? null : undefined,
           title: t("admin.tabs.users"),
           tabBarIcon: ({ color }) => (
             <IconSymbol size={28} name="person.badge.plus.fill" color={color} />

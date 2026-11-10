@@ -14,6 +14,8 @@ type AuthType = {
   session: Session | null;
   profile: UserProfile | null;
   isAdmin: boolean;
+  isProfessor: boolean;
+  isStaff: boolean;
   isLoading: boolean;
   hasAcceptedCgu: boolean | null;
   login: (credentials: { email: string; password: string }) => void;
@@ -53,6 +55,14 @@ type AuthType = {
 };
 
 export const AuthContext = createContext<AuthType | undefined>(undefined);
+
+// Landing route per role: admins get the dashboard, professors (staff without
+// the admin-only Home/Gestion utilisateur tabs) start on content management.
+export function homeRouteFor(role: UserProfile["role"] | undefined) {
+  if (role === "admin") return "/(protected)/(admin)/home" as const;
+  if (role === "professeur") return "/(protected)/(admin)/gestionVideo" as const;
+  return "/(protected)/(tabs)" as const;
+}
 
 const profileQueryOptions = (userId: string) => ({
   queryKey: ["profile", userId],
@@ -132,6 +142,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   //General state for admin and login
   const isAdmin = profile?.role === "admin";
+  const isProfessor = profile?.role === "professeur";
+  const isStaff = isAdmin || isProfessor;
   // profileLoading (react-query's isLoading = isPending && isFetching) can
   // briefly read false the instant `session` flips truthy — the profile
   // query's `enabled` just turned on and hasn't started fetching yet — even
@@ -178,11 +190,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     onSuccess: ({ session, profile }) => {
       setSession(session);
       notifyUser("signin");
-      router.replace(
-        profile?.role === "admin"
-          ? "/(protected)/(admin)/home"
-          : "/(protected)/(tabs)",
-      );
+      router.replace(homeRouteFor(profile?.role));
     },
   });
 
@@ -239,11 +247,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         return;
       }
       setSession(session);
-      router.replace(
-        profile?.role === "admin"
-          ? "/(protected)/(admin)/home"
-          : "/(protected)/(tabs)",
-      );
+      router.replace(homeRouteFor(profile?.role));
     },
   });
 
@@ -275,11 +279,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       },
       onSuccess: ({ session, profile }) => {
         setSession(session);
-        router.replace(
-          profile?.role === "admin"
-            ? "/(protected)/(admin)/home"
-            : "/(protected)/(tabs)",
-        );
+        router.replace(homeRouteFor(profile?.role));
       },
     });
   async function verifyEmailOtp(input: { email: string; token: string }) {
@@ -533,6 +533,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
         session,
         profile: profile ?? null,
         isAdmin,
+        isProfessor,
+        isStaff,
         isLoading,
         hasAcceptedCgu,
         login,

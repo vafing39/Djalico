@@ -255,6 +255,7 @@ export default function Setting() {
     updateProfilePending,
     uploadAvatar,
     uploadAvatarPending,
+    isAdmin,
   } = useAuth();
 
   const adminProfileSchema = useMemo(() => makeAdminProfileSchema(t), [t]);
@@ -707,21 +708,23 @@ export default function Setting() {
           </KeyboardAvoidingView>
         </Modal>
 
-        {/* ── Sécurité & gestion ── */}
-        <Section title={t("admin.settings.sectionSecurity")}>
-          <SettingItem
-            icon="shield-outline"
-            iconBg="#FFF3CD"
-            iconColor="#F59E0B"
-            label={t("admin.settings.activityLog")}
-            sublabel={`${auditEntries.length} ${t("admin.settings.entries")}`}
-            onPress={() => {
-              refetchAudit();
-              setAuditModalVisible(true);
-            }}
-            isLast
-          />
-        </Section>
+        {/* ── Sécurité & gestion (admin only — audit_log RLS) ── */}
+        {isAdmin && (
+          <Section title={t("admin.settings.sectionSecurity")}>
+            <SettingItem
+              icon="shield-outline"
+              iconBg="#FFF3CD"
+              iconColor="#F59E0B"
+              label={t("admin.settings.activityLog")}
+              sublabel={`${auditEntries.length} ${t("admin.settings.entries")}`}
+              onPress={() => {
+                refetchAudit();
+                setAuditModalVisible(true);
+              }}
+              isLast
+            />
+          </Section>
+        )}
 
         {/* ── Déconnexion ── */}
         <Section title={t("admin.settings.sectionAccount")}>

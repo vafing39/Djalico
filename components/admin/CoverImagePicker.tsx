@@ -29,7 +29,7 @@ export default function CoverImagePicker({ coverImage, setCoverImage }: Props) {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
         allowsEditing: true,
-        aspect: [16, 9],
+        aspect: [4, 3],
         quality: 0.8,
       });
       if (!result.canceled && result.assets[0]) {
@@ -58,7 +58,7 @@ export default function CoverImagePicker({ coverImage, setCoverImage }: Props) {
               <Ionicons name="image-outline" size={28} color={color.navy} />
             </View>
             <Text style={styles.pickerTitle}>{t("admin.form.chooseImage")}</Text>
-            <Text style={styles.pickerSub}>{t("admin.form.format169")}</Text>
+            <Text style={styles.pickerSub}>{t("admin.form.format43")}</Text>
           </>
         )}
       </Pressable>
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   field: { gap: 7 },
   label: { fontSize: 13, fontWeight: "700", color: color.textPrimary },
   picker: {
-    height: 160,
+    aspectRatio: 4 / 3,
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: color.border,

@@ -91,44 +91,72 @@ export function CourseProvider({ children }: PropsWithChildren) {
 
   const saveMutation = useMutation({
     mutationFn: async (input: SaveCourseInput): Promise<Course> => {
-      let finalImageUrl: string | null = input.imageUrl.trim() || null;
-      if (input.imageUri) {
-        const { ext, contentType } = guessImageFile(input.imageUri);
-        finalImageUrl = await uploadToStorage(
-          input.imageUri,
-          "image",
-          `private/covers/${randomSuffix()}.${ext}`,
-          contentType,
-        );
-      }
+      // Storage paths uploaded by this call, removed again if the save fails
+      const uploadedPaths: string[] = [];
+      try {
+        let finalImageUrl: string | null = input.imageUrl.trim() || null;
+        if (input.imageUri) {
+          const { ext, contentType } = guessImageFile(input.imageUri);
+          const path = `private/covers/${randomSuffix()}.${ext}`;
+          finalImageUrl = await uploadToStorage(
+            input.imageUri,
+            "image",
+            path,
+            contentType,
+          );
+          uploadedPaths.push(path);
+        }
 
-      const payload: CoursePayload = {
-        title: input.title.trim(),
-        instructor_id: input.instructorId || null,
-        category_id: input.categoryId || null,
-        tag_type: input.tagType,
-        image_url: finalImageUrl,
-        total_duration_seconds: input.totalDurationSeconds,
-        published: input.published,
-      };
+        const payload: CoursePayload = {
+          title: input.title.trim(),
+          instructor_id: input.instructorId || null,
+          category_id: input.categoryId || null,
+          tag_type: input.tagType,
+          image_url: finalImageUrl,
+          total_duration_seconds: input.totalDurationSeconds,
+          published: input.published,
+        };
 
-      if (input.editId) {
-        const { data: updated, error } = await supabase
-          .from("courses")
-          .update(payload)
-          .eq("id", input.editId)
-          .select("*, category:categories(id, title, emoji), instructor:instructor(id, name, avatar_url)")
-          .single();
-        if (error) throw error;
-        return updated as Course;
-      } else {
-        const { data: inserted, error } = await supabase
-          .from("courses")
-          .insert(payload)
-          .select("*, category:categories(id, title, emoji), instructor:instructor(id, name, avatar_url)")
-          .single();
-        if (error) throw error;
-        return inserted as Course;
+        if (input.editId) {
+          // Read the current cover from the DB (the cached list may be stale)
+          const { data: previous } = await supabase
+            .from("courses")
+            .select("image_url")
+            .eq("id", input.editId)
+            .maybeSingle();
+
+          const { data: updated, error } = await supabase
+            .from("courses")
+            .update(payload)
+            .eq("id", input.editId)
+            .select("*, category:categories(id, title, emoji), instructor:instructor(id, name, avatar_url)")
+            .single();
+          if (error) throw error;
+
+          // The saved row no longer uses its previous cover: delete it if it was one of our uploads
+          const oldPath =
+            previous?.image_url && previous.image_url !== finalImageUrl
+              ? extractStoragePath(previous.image_url, "image")
+              : null;
+          if (oldPath) {
+            await supabase.storage.from("image").remove([oldPath]).catch(() => {});
+          }
+          return updated as Course;
+        } else {
+          const { data: inserted, error } = await supabase
+            .from("courses")
+            .insert(payload)
+            .select("*, category:categories(id, title, emoji), instructor:instructor(id, name, avatar_url)")
+            .single();
+          if (error) throw error;
+          return inserted as Course;
+        }
+      } catch (err) {
+        if (uploadedPaths.length > 0) {
+          // best effort — never let the cleanup hide the original error
+          await supabase.storage.from("image").remove(uploadedPaths).catch(() => {});
+        }
+        throw err;
       }
     },
     onSuccess: (result) => {

@@ -211,54 +211,90 @@ export function VideoProvider({ children }: PropsWithChildren) {
 
   const saveMutation = useMutation({
     mutationFn: async (input: SaveVideoInput): Promise<Video | null> => {
-      let finalVideoUrl = input.videoUrl.trim();
-      if (input.videoUri) {
-        const { ext, contentType } = guessVideoFile(input.videoUri);
-        finalVideoUrl = await uploadToStorage(
-          input.videoUri,
-          "videos",
-          `private/${randomSuffix()}.${ext}`,
-          contentType,
-        );
-      }
+      // Storage paths uploaded by this call, removed again if the save fails
+      // (including a thumbnail upload failing after the video was uploaded)
+      const uploadedPaths: string[] = [];
+      try {
+        let finalVideoUrl = input.videoUrl.trim();
+        if (input.videoUri) {
+          const { ext, contentType } = guessVideoFile(input.videoUri);
+          const path = `private/${randomSuffix()}.${ext}`;
+          finalVideoUrl = await uploadToStorage(
+            input.videoUri,
+            "videos",
+            path,
+            contentType,
+          );
+          uploadedPaths.push(path);
+        }
 
-      let finalImageUrl: string | null = input.imageUrl.trim() || null;
-      if (input.imageUri) {
-        const { ext, contentType } = guessImageFile(input.imageUri);
-        finalImageUrl = await uploadToStorage(
-          input.imageUri,
-          "videos",
-          `private/thumbnails/${randomSuffix()}.${ext}`,
-          contentType,
-        );
-      }
+        let finalImageUrl: string | null = input.imageUrl.trim() || null;
+        if (input.imageUri) {
+          const { ext, contentType } = guessImageFile(input.imageUri);
+          const path = `private/thumbnails/${randomSuffix()}.${ext}`;
+          finalImageUrl = await uploadToStorage(
+            input.imageUri,
+            "videos",
+            path,
+            contentType,
+          );
+          uploadedPaths.push(path);
+        }
 
-      const payload: VideoPayload = {
-        title: input.title.trim(),
-        subtitle: input.subtitle.trim() || null,
-        category_id: input.categoryId || null,
-        tag_type: input.tagType,
-        url: finalVideoUrl,
-        image_url: finalImageUrl,
-        duration_seconds: input.durationSeconds,
-        published: input.published,
-      };
+        const payload: VideoPayload = {
+          title: input.title.trim(),
+          subtitle: input.subtitle.trim() || null,
+          category_id: input.categoryId || null,
+          tag_type: input.tagType,
+          url: finalVideoUrl,
+          image_url: finalImageUrl,
+          duration_seconds: input.durationSeconds,
+          published: input.published,
+        };
 
-      if (input.editId) {
-        const { error } = await supabase
-          .from("videos")
-          .update(payload)
-          .eq("id", input.editId);
-        if (error) throw error;
-        return null;
-      } else {
-        const { data: inserted, error } = await supabase
-          .from("videos")
-          .insert(payload)
-          .select("*, category:categories(id, title, emoji)")
-          .single();
-        if (error) throw error;
-        return inserted as Video;
+        if (input.editId) {
+          // Read the current files from the DB (the cached list may be stale)
+          const { data: previous } = await supabase
+            .from("videos")
+            .select("url, image_url")
+            .eq("id", input.editId)
+            .maybeSingle();
+
+          const { error } = await supabase
+            .from("videos")
+            .update(payload)
+            .eq("id", input.editId);
+          if (error) throw error;
+
+          // Delete previous video/thumbnail files the saved row no longer uses, if they were our uploads
+          const oldPaths: string[] = [];
+          for (const [oldUrl, newUrl] of [
+            [previous?.url, finalVideoUrl],
+            [previous?.image_url, finalImageUrl],
+          ]) {
+            if (!oldUrl || oldUrl === newUrl) continue;
+            const p = extractStoragePath(oldUrl, "videos");
+            if (p) oldPaths.push(p);
+          }
+          if (oldPaths.length > 0) {
+            await supabase.storage.from("videos").remove(oldPaths).catch(() => {});
+          }
+          return null;
+        } else {
+          const { data: inserted, error } = await supabase
+            .from("videos")
+            .insert(payload)
+            .select("*, category:categories(id, title, emoji)")
+            .single();
+          if (error) throw error;
+          return inserted as Video;
+        }
+      } catch (err) {
+        if (uploadedPaths.length > 0) {
+          // best effort — never let the cleanup hide the original error
+          await supabase.storage.from("videos").remove(uploadedPaths).catch(() => {});
+        }
+        throw err;
       }
     },
     onSuccess: (result) => {

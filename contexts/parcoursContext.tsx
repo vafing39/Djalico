@@ -94,12 +94,7 @@ export function ParcoursProvider({ children }: PropsWithChildren) {
       const cached = queryClient.getQueryData<Parcours[]>(["parcours"]) ?? [];
       const p = cached.find((p) => p.id === id);
 
-      const { error: junctionError } = await supabase
-        .from("parcours_courses")
-        .delete()
-        .eq("parcours_id", id);
-      if (junctionError) throw junctionError;
-
+      // parcours_courses rows are removed by ON DELETE CASCADE in the same statement
       const { error } = await supabase.from("parcours").delete().eq("id", id);
       if (error) throw error;
 
@@ -119,72 +114,71 @@ export function ParcoursProvider({ children }: PropsWithChildren) {
 
   const saveMutation = useMutation({
     mutationFn: async (input: SaveParcoursInput): Promise<Parcours> => {
-      let finalImageUrl: string | null = input.coverImageUrl.trim() || null;
-      if (input.coverImageUri) {
-        const { ext, contentType } = guessImageFile(input.coverImageUri);
-        finalImageUrl = await uploadToStorage(
-          input.coverImageUri,
-          "image",
-          `private/parcours/${randomSuffix()}.${ext}`,
-          contentType,
-        );
-      }
+      // Storage paths uploaded by this call, removed again if the save fails
+      const uploadedPaths: string[] = [];
+      try {
+        let finalImageUrl: string | null = input.coverImageUrl.trim() || null;
+        if (input.coverImageUri) {
+          const { ext, contentType } = guessImageFile(input.coverImageUri);
+          const path = `private/parcours/${randomSuffix()}.${ext}`;
+          finalImageUrl = await uploadToStorage(
+            input.coverImageUri,
+            "image",
+            path,
+            contentType,
+          );
+          uploadedPaths.push(path);
+        }
 
-      const payload: ParcoursPayload = {
-        title: input.title.trim(),
-        description: input.description.trim() || null,
-        category_id: input.categoryId || null,
-        instructor_id: input.instructorId || null,
-        tag_type: input.tagType,
-        cover_image_url: finalImageUrl,
-        total_duration_seconds: input.totalDurationSeconds,
-        published: input.published,
-      };
+        const payload: ParcoursPayload = {
+          title: input.title.trim(),
+          description: input.description.trim() || null,
+          category_id: input.categoryId || null,
+          instructor_id: input.instructorId || null,
+          tag_type: input.tagType,
+          cover_image_url: finalImageUrl,
+          total_duration_seconds: input.totalDurationSeconds,
+          published: input.published,
+        };
 
-      let result: Parcours;
+        // Read the current cover from the DB (the cached list may be stale)
+        const { data: previous } = input.editId
+          ? await supabase
+              .from("parcours")
+              .select("cover_image_url")
+              .eq("id", input.editId)
+              .maybeSingle()
+          : { data: null };
 
-      if (input.editId) {
-        const { data: updated, error } = await supabase
-          .from("parcours")
-          .update(payload)
-          .eq("id", input.editId)
+        // save_parcours writes the row and its ordered course links in one transaction
+        const { data: saved, error } = await supabase
+          .rpc("save_parcours", {
+            p_id: input.editId || null,
+            p_payload: payload,
+            p_course_ids: input.courseIds,
+          })
           .select(
             "*, category:categories(id, title, emoji), instructor:instructor(id, name, avatar_url)",
           )
           .single();
         if (error) throw error;
-        result = updated as Parcours;
 
-        const { error: deleteJunctionError } = await supabase
-          .from("parcours_courses")
-          .delete()
-          .eq("parcours_id", input.editId);
-        if (deleteJunctionError) throw deleteJunctionError;
-      } else {
-        const { data: inserted, error } = await supabase
-          .from("parcours")
-          .insert(payload)
-          .select(
-            "*, category:categories(id, title, emoji), instructor:instructor(id, name, avatar_url)",
-          )
-          .single();
-        if (error) throw error;
-        result = inserted as Parcours;
+        // The saved row no longer uses its previous cover: delete it if it was one of our uploads
+        const oldPath =
+          previous?.cover_image_url && previous.cover_image_url !== finalImageUrl
+            ? extractStoragePath(previous.cover_image_url, "image")
+            : null;
+        if (oldPath) {
+          await supabase.storage.from("image").remove([oldPath]).catch(() => {});
+        }
+        return saved as Parcours;
+      } catch (err) {
+        if (uploadedPaths.length > 0) {
+          // best effort — never let the cleanup hide the original error
+          await supabase.storage.from("image").remove(uploadedPaths).catch(() => {});
+        }
+        throw err;
       }
-
-      if (input.courseIds.length > 0) {
-        const rows = input.courseIds.map((course_id, order_index) => ({
-          parcours_id: result.id,
-          course_id,
-          order_index,
-        }));
-        const { error: junctionError } = await supabase
-          .from("parcours_courses")
-          .insert(rows);
-        if (junctionError) throw junctionError;
-      }
-
-      return result;
     },
     onSuccess: (result) => {
       queryClient.setQueryData<Parcours[]>(["parcours"], (old = []) => {

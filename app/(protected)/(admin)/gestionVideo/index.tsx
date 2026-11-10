@@ -1,3 +1,4 @@
+import BottomSpacer from "@/components/BottomSpacer";
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -218,7 +219,7 @@ export default function GestionVideo() {
           </View>
         )}
 
-        <View style={{ height: 100 }} />
+        <BottomSpacer />
       </ScrollView>
 
       <ModalView

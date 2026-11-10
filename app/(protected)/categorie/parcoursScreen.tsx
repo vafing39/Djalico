@@ -1,3 +1,4 @@
+import CoverFallback from "@/components/CoverFallback";
 import { formatDuration } from "@/utils/duration";
 import { color } from "@/config/color";
 import VideoModal from "@/components/VideoModal";
@@ -330,7 +331,7 @@ export default function ParcoursScreen() {
           {heroImage ? (
             <Image source={{ uri: heroImage }} style={styles.heroImage} accessibilityLabel={heroTitle} />
           ) : (
-            <View style={[styles.heroImage, { backgroundColor: color.deepBlue }]} />
+            <CoverFallback style={styles.heroImage} />
           )}
           <LinearGradient colors={["rgba(14,43,69,0.15)", "rgba(14,43,69,0.78)"]} style={styles.heroGradient} />
 

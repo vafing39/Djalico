@@ -1,3 +1,4 @@
+import BottomSpacer from "@/components/BottomSpacer";
 import { color } from "@/config/color";
 import { VideoCard } from "@/components/VideoCard";
 import VideoModal from "@/components/VideoModal";
@@ -62,6 +63,7 @@ export default function Favoris() {
             title: v.title,
             subtitle: v.subtitle ? `${v.subtitle} · ${mins} min` : `${catTitle} · ${mins} min`,
             image: v.image_url ?? "",
+          categorie: catTitle,
             tag: t(`common.level.${v.tag_type}`),
             tagType: v.tag_type,
             progress: videoProgress[v.id]?.pct ?? 0,
@@ -96,7 +98,7 @@ export default function Favoris() {
             onBookmarkPress={() => toggleVideoSave(item.id)}
           />
         )}
-        ListFooterComponent={<View style={{ height: 110 }} />}
+        ListFooterComponent={<BottomSpacer />}
       />
 
       <VideoModal

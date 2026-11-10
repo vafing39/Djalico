@@ -1,3 +1,6 @@
+import { CATEGORY_GRADIENTS, DEFAULT_GRADIENT } from "@/config/categoryGradients";
+import CoverFallback from "@/components/CoverFallback";
+import BottomSpacer from "@/components/BottomSpacer";
 import { formatDuration } from "@/utils/duration";
 import { FeaturedCard } from "@/components/FeaturedCard";
 import { VideoCard } from "@/components/VideoCard";
@@ -31,17 +34,10 @@ import SafeScreen from "@/components/SafeScreen";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
+const NEWEST_VIDEOS_LIMIT = 5;
+
 const TOUT: Category = { id: "0", title: "Tout", emoji: "🎵" };
 
-const CATEGORY_GRADIENTS: Record<string, [string, string]> = {
-  Guitare: ["#0E2B45", "#1A5F9A"],
-  Piano: ["#2E4A1E", "#5A8A3C"],
-  Saxophone: ["#1a3d5c", "#2A7FA5"],
-  Trompette: ["#7B4F2E", "#C4813D"],
-  Basse: ["#0D3348", "#1E6B8A"],
-  Balafon: ["#5C2E00", "#A0522D"],
-};
-const DEFAULT_GRADIENT: [string, string] = ["#0E2B45", "#1A5F9A"];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -119,8 +115,7 @@ export default function HomeScreen() {
   const rawVideos = useMemo(
     () =>
       videos
-        .filter((v) => v.published && isLevelAccessible(v.tag_type, userLevel))
-        .slice(0, 15),
+        .filter((v) => v.published && isLevelAccessible(v.tag_type, userLevel)),
     [videos, userLevel],
   );
 
@@ -187,6 +182,12 @@ export default function HomeScreen() {
         item.categorie?.toLowerCase().includes(q),
     );
   }, [selectedCategoryId, videoItems, q]);
+
+  // "Nouveautés" shows only the 5 newest videos; a search shows every match
+  const newestVideos = useMemo(
+    () => (q ? filteredVideos : filteredVideos.slice(0, NEWEST_VIDEOS_LIMIT)),
+    [filteredVideos, q],
+  );
 
   // In-progress videos (started but not finished), sorted by most recently watched
   const inProgressVideos = useMemo(
@@ -397,18 +398,10 @@ export default function HomeScreen() {
                           accessibilityLabel={item.title}
                         />
                       ) : (
-                        <View
-                          style={[
-                            styles.resumeThumb,
-                            styles.resumeThumbFallback,
-                          ]}
-                        >
-                          <Feather
-                            name="play-circle"
-                            size={28}
-                            color={color.softGray}
-                          />
-                        </View>
+                        <CoverFallback
+                          size="small"
+                          style={styles.resumeThumb}
+                        />
                       )}
                       <View style={styles.resumeInfo}>
                         <Text style={styles.resumeCategory}>
@@ -472,7 +465,7 @@ export default function HomeScreen() {
             ))}
           </ScrollView>
 
-          {/* Top Videos */}
+          {/* Newest videos (published, level-accessible, sorted by created_at desc) */}
           <View style={[styles.sectionHeader, { marginTop: 24 }]}>
             <Text style={styles.sectionTitle}>
               {t("home.sectionTopVideos")}
@@ -482,7 +475,7 @@ export default function HomeScreen() {
             </Pressable>
           </View>
 
-          {filteredVideos.map((item) => (
+          {newestVideos.map((item) => (
             <VideoCard
               key={item.id}
               item={{ ...item, progress: videoProgress[item.id]?.pct ?? 0 }}
@@ -513,7 +506,7 @@ export default function HomeScreen() {
             }}
           />
 
-          <View style={{ height: 100 }} />
+          <BottomSpacer />
         </Animated.ScrollView>
       </LinearGradient>
     </SafeScreen>
@@ -663,11 +656,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   resumeThumb: { width: "100%", height: 110, resizeMode: "cover" },
-  resumeThumbFallback: {
-    backgroundColor: color.paleBlue,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   resumeInfo: { padding: 12, gap: 4 },
   resumeCategory: {
     fontSize: 11,

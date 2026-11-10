@@ -71,6 +71,7 @@ export default function AllVideos() {
           title: v.title,
           subtitle: v.subtitle ? `${v.subtitle} · ${mins} min` : `${catTitle} · ${mins} min`,
           image: v.image_url ?? "",
+          categorie: catTitle,
           tag: t(`common.level.${v.tag_type}`),
           tagType: v.tag_type,
           progress: videoProgress[v.id]?.pct ?? 0,

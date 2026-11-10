@@ -1,3 +1,5 @@
+import CoverFallback from "@/components/CoverFallback";
+import BottomSpacer from "@/components/BottomSpacer";
 import { formatDuration } from "@/utils/duration";
 import { color } from "@/config/color";
 import { Feather } from "@expo/vector-icons";
@@ -62,7 +64,7 @@ function ActiveCourseCard({
         {course.image_url ? (
           <Image source={{ uri: course.image_url }} style={styles.heroImage} />
         ) : (
-          <View style={[styles.heroImage, { backgroundColor: color.deepBlue }]} />
+          <CoverFallback style={styles.heroImage} />
         )}
 
         <LinearGradient colors={["transparent", "rgba(14,43,69,0.85)"]} style={styles.heroOverlay} />
@@ -177,7 +179,7 @@ function CourseListItem({
           {course.image_url ? (
             <Image source={{ uri: course.image_url }} style={styles.courseThumb} />
           ) : (
-            <View style={[styles.courseThumb, { backgroundColor: color.deepBlue }]} />
+            <CoverFallback size="small" style={styles.courseThumb} />
           )}
           {isComplete && (
             <View style={styles.completedOverlay}>
@@ -363,7 +365,7 @@ export default function MesCoursScreen() {
             ))}
           </View>
 
-          <View style={{ height: 110 }} />
+          <BottomSpacer />
         </ScrollView>
       </LinearGradient>
     </SafeScreen>

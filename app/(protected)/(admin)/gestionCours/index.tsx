@@ -1,3 +1,4 @@
+import BottomSpacer from "@/components/BottomSpacer";
 import { formatDuration } from "@/utils/duration";
 import React, { useMemo, useState } from "react";
 import {
@@ -150,7 +151,7 @@ export default function GestionCours() {
           </View>
         )}
 
-        <View style={{ height: 100 }} />
+        <BottomSpacer />
       </ScrollView>
 
       <ModalView

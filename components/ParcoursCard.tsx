@@ -1,3 +1,4 @@
+import CoverFallback from "@/components/CoverFallback";
 import { color } from "@/config/color";
 import { router } from "expo-router";
 import React, { useState } from "react";
@@ -46,7 +47,7 @@ export default function ParcoursCard({
           {item.image ? (
             <Image source={{ uri: item.image }} style={styles.thumbImage} accessibilityLabel={item.title} />
           ) : (
-            <View style={[styles.thumbImage, { backgroundColor: color.deepBlue }]} />
+            <CoverFallback style={styles.thumbImage} />
           )}
           <View style={styles.thumbGradient} />
 

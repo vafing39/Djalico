@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   filterChipTextActive: {
     color: color.white,
   },
-  listContent: { paddingTop: 16, paddingBottom: 120 },
+  listContent: { paddingTop: 16, paddingBottom: 20 },
   listWrap: { marginHorizontal: 20, gap: 12 },
   errorText: {
     textAlign: "center",

@@ -1,3 +1,4 @@
+import { CATEGORY_GRADIENTS, DEFAULT_GRADIENT } from "@/config/categoryGradients";
 import { ThemeCard } from "@/components/ThemeCard";
 import { color } from "@/config/color";
 import { useCategories } from "@/hooks/useCategories";
@@ -10,15 +11,6 @@ import React, { useMemo } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import SafeScreen from "@/components/SafeScreen";
 
-const CATEGORY_GRADIENTS: Record<string, [string, string]> = {
-  Guitare: ["#0E2B45", "#1A5F9A"],
-  Piano: ["#2E4A1E", "#5A8A3C"],
-  Saxophone: ["#1a3d5c", "#2A7FA5"],
-  Trompette: ["#7B4F2E", "#C4813D"],
-  Basse: ["#0D3348", "#1E6B8A"],
-  Balafon: ["#5C2E00", "#A0522D"],
-};
-const DEFAULT_GRADIENT: [string, string] = ["#0E2B45", "#1A5F9A"];
 
 function toCategoryTheme(
   cat: Category,

@@ -1,3 +1,4 @@
+import BottomSpacer from "@/components/BottomSpacer";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
@@ -286,7 +287,7 @@ export default function ProfileScreen() {
           />
         </Section>
 
-        <View style={{ height: 100 }} />
+        <BottomSpacer />
       </ScrollView>
     </SafeScreen>
   );

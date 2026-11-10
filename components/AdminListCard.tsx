@@ -1,3 +1,4 @@
+import CoverFallback from "@/components/CoverFallback";
 import { Ionicons } from "@expo/vector-icons";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { color, TAG_STYLES } from "@/config/adminTheme";
@@ -50,7 +51,7 @@ export default function AdminListCard({
           accessibilityLabel={title}
         />
       ) : (
-        <View style={[styles.thumbnail, styles.thumbnailPlaceholder]} />
+        <CoverFallback size="small" style={styles.thumbnail} />
       )}
       {durationBadge ? (
         <View style={styles.durationBadge}>
@@ -180,7 +181,6 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   thumbnail: { width: "100%", height: "100%", resizeMode: "cover" },
-  thumbnailPlaceholder: { backgroundColor: color.border },
   durationBadge: {
     position: "absolute",
     bottom: 4,

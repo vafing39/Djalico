@@ -1,3 +1,5 @@
+import { CATEGORY_GRADIENTS, DEFAULT_GRADIENT } from "@/config/categoryGradients";
+import BottomSpacer from "@/components/BottomSpacer";
 import { formatDuration } from "@/utils/duration";
 import { ThemeCard } from "@/components/ThemeCard";
 import { VideoCard } from "@/components/VideoCard";
@@ -28,6 +30,8 @@ import {
 import SafeScreen from "@/components/SafeScreen";
 // ─── Constants ────────────────────────────────────────────────────────────────
 
+const NEWEST_VIDEOS_LIMIT = 5;
+
 const TABS = ["Tout", "Vidéos", "Parcours"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_KEYS: Record<Tab, string> = {
@@ -36,15 +40,6 @@ const TAB_KEYS: Record<Tab, string> = {
   Parcours: "explorer.tabParcours",
 };
 
-const CATEGORY_GRADIENTS: Record<string, [string, string]> = {
-  Guitare: ["#0E2B45", "#1A5F9A"],
-  Piano: ["#2E4A1E", "#5A8A3C"],
-  Saxophone: ["#1a3d5c", "#2A7FA5"],
-  Trompette: ["#7B4F2E", "#C4813D"],
-  Basse: ["#0D3348", "#1E6B8A"],
-  Balafon: ["#5C2E00", "#A0522D"],
-};
-const DEFAULT_GRADIENT: [string, string] = ["#0E2B45", "#1A5F9A"];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -194,6 +189,9 @@ export default function ExploreScreen() {
   const showThemes = activeTab !== "Parcours" && filteredThemes.length > 0;
   const showParcours = activeTab !== "Vidéos" && filteredParcours.length > 0;
   const showVideos = activeTab !== "Parcours" && filteredVideos.length > 0;
+
+  // "Nouveautés" shows only the 5 newest videos; a search shows every match
+  const newestVideos = q ? filteredVideos : filteredVideos.slice(0, NEWEST_VIDEOS_LIMIT);
 
   return (
     <SafeScreen style={styles.container}>
@@ -367,7 +365,7 @@ export default function ExploreScreen() {
                 </View>
               )}
               {showVideos &&
-                filteredVideos.map((v) => (
+                newestVideos.map((v) => (
                   <VideoCard
                     key={v.id}
                     item={{ ...v, progress: videoProgress[v.id]?.pct ?? 0 }}
@@ -387,7 +385,7 @@ export default function ExploreScreen() {
             onClose={() => setSelectedVideo(null)}
           />
 
-          <View style={{ height: 100 }} />
+          <BottomSpacer />
         </ScrollView>
       </LinearGradient>
 

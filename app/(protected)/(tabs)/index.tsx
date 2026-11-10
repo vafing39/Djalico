@@ -1,3 +1,4 @@
+import CategoryIcon from "@/components/CategoryIcon";
 import { CATEGORY_GRADIENTS, DEFAULT_GRADIENT } from "@/config/categoryGradients";
 import CoverFallback from "@/components/CoverFallback";
 import BottomSpacer from "@/components/BottomSpacer";
@@ -36,7 +37,7 @@ import SafeScreen from "@/components/SafeScreen";
 
 const NEWEST_VIDEOS_LIMIT = 5;
 
-const TOUT: Category = { id: "0", title: "Tout", emoji: "🎵" };
+const TOUT: Category = { id: "0", title: "Tout" };
 
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -356,7 +357,7 @@ export default function HomeScreen() {
                   style={[styles.pill, active && styles.pillActive]}
                   onPress={() => setSelectedCategoryId(c.id)}
                 >
-                  <Text style={styles.pillEmoji}>{c.emoji}</Text>
+                  <CategoryIcon title={c.title} size={20} color={active ? color.deepBlue : undefined} />
                   <Text
                     style={[styles.pillText, active && styles.pillTextActive]}
                   >
@@ -636,7 +637,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.yellowDark,
     borderColor: color.deepBlue,
   },
-  pillEmoji: { fontSize: 14 },
   pillText: { fontSize: 13, fontWeight: "500", color: color.deepBlue },
   pillTextActive: { color: color.deepBlue },
 

@@ -78,7 +78,7 @@ export function VideoProvider({ children }: PropsWithChildren) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("videos")
-        .select("*, category:categories(id, title, emoji)")
+        .select("*, category:categories(id, title)")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data as Video[];
@@ -161,7 +161,7 @@ export function VideoProvider({ children }: PropsWithChildren) {
       const { data, error } = await supabase
         .from("videos")
         .insert(payload)
-        .select("*, category:categories(id, title, emoji)")
+        .select("*, category:categories(id, title)")
         .single();
       if (error) throw error;
       return data as Video;
@@ -292,7 +292,7 @@ export function VideoProvider({ children }: PropsWithChildren) {
           const { data: inserted, error } = await supabase
             .from("videos")
             .insert(payload)
-            .select("*, category:categories(id, title, emoji)")
+            .select("*, category:categories(id, title)")
             .single();
           if (error) throw error;
           return inserted as Video;

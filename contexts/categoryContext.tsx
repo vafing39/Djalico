@@ -26,7 +26,7 @@ export function CategoryProvider({ children }: PropsWithChildren) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("categories")
-        .select("id, title, emoji")
+        .select("id, title")
         .order("title");
       if (error) throw error;
       return data;

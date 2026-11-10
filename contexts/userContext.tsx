@@ -43,7 +43,7 @@ export function UserProvider({ children }: PropsWithChildren) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("users")
-        .select("*, user_instruments(category:categories(id, title, emoji))")
+        .select("*, user_instruments(category:categories(id, title))")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data as User[];
@@ -72,7 +72,7 @@ export function UserProvider({ children }: PropsWithChildren) {
         .from("users")
         .update({ role: input.role, level: input.level, status: "active" })
         .eq("id", userId)
-        .select("*, user_instruments(category:categories(id, title, emoji))")
+        .select("*, user_instruments(category:categories(id, title))")
         .single();
       if (updateError) {
         // Roll back the orphaned auth account so retrying with the same

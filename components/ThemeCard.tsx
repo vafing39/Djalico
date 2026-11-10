@@ -1,3 +1,4 @@
+import CategoryIcon from "@/components/CategoryIcon";
 import { LinearGradient } from "expo-linear-gradient";
 import { View, Text, StyleSheet, Dimensions, Pressable } from "react-native";
 
@@ -12,7 +13,9 @@ export function ThemeCard({ item, onPress }: { item: any; onPress?: () => void }
         end={{ x: 1, y: 1 }}
         style={styles.themeCard}
       >
-        <Text style={styles.themeEmoji}>{item.emoji}</Text>
+        <View style={styles.themeIcon}>
+          <CategoryIcon title={item.title} size={36} color="#fff" strokeWidth={1.75} />
+        </View>
         <View style={styles.themeContent}>
           <Text style={styles.themeTitle}>{item.title}</Text>
           <Text style={styles.themeCount}>{item.count}</Text>
@@ -26,8 +29,7 @@ const CARD_GAP = 12;
 const THEME_SIZE = (width - 48 - CARD_GAP) / 2;
 
 const styles = StyleSheet.create({
-  themeEmoji: {
-    fontSize: 28,
+  themeIcon: {
     position: "absolute",
     top: 12,
     right: 12,

@@ -1,3 +1,4 @@
+import CategoryIcon from "@/components/CategoryIcon";
 import BottomSpacer from "@/components/BottomSpacer";
 import React, { useMemo, useState } from "react";
 import {
@@ -67,7 +68,7 @@ export default function GestionVideo() {
 
   const categories = useMemo(() => {
     const seen = new Set<string>();
-    const list: { id: string; title: string; emoji: string }[] = [];
+    const list: { id: string; title: string }[] = [];
     for (const v of videos) {
       if (v.category && !seen.has(v.category.id)) {
         seen.add(v.category.id);
@@ -163,13 +164,18 @@ export default function GestionVideo() {
                 ]}
                 onPress={() => setActiveCategoryId(cat.id)}
               >
+                <CategoryIcon
+                  title={cat.title}
+                  size={18}
+                  color={activeCategoryId === cat.id ? color.white : undefined}
+                />
                 <Text
                   style={[
                     styles.filterText,
                     activeCategoryId === cat.id && styles.filterTextActive,
                   ]}
                 >
-                  {cat.emoji} {cat.title}
+                  {cat.title}
                 </Text>
               </Pressable>
             ))}
@@ -207,7 +213,7 @@ export default function GestionVideo() {
                   subtitle={item.subtitle}
                   durationBadge={duration}
                   metaIcon="videocam-outline"
-                  metaText={`${item.category ? `${item.category.emoji} ${item.category.title}` : t("admin.settings.entity.video")} · ${duration}`}
+                  metaText={`${item.category ? item.category.title : t("admin.settings.entity.video")} · ${duration}`}
                   published={item.published}
                   showBorder={i < filteredVideos.length - 1}
                   onPlay={() => setPlayingVideo(item)}
@@ -242,6 +248,9 @@ const styles = StyleSheet.create({
   scrollContent: { paddingTop: 8, paddingBottom: 20 },
   filtersRow: { paddingHorizontal: 20, paddingVertical: 10, gap: 8 },
   filterChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,

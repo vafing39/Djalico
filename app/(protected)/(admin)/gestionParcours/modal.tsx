@@ -108,7 +108,7 @@ export default function ModalView({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("categories")
-        .select("id, title, emoji")
+        .select("id, title")
         .order("title");
       if (error) throw error;
       return data;
@@ -319,7 +319,7 @@ export default function ModalView({
                             </Text>
                             <Text style={styles.courseRowMeta}>
                               {course.category
-                                ? `${course.category.emoji} ${course.category.title}`
+                                ? course.category.title
                                 : "—"}
                               {" · "}
                               {course.instructor?.name ?? "—"}

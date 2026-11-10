@@ -39,7 +39,7 @@ export default function CourseForm({
   const { data: categories = [] } = useQuery<Category[]>({
     queryKey: ["categories"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("categories").select("id, title, emoji").order("title");
+      const { data, error } = await supabase.from("categories").select("id, title").order("title");
       if (error) throw error;
       return data;
     },

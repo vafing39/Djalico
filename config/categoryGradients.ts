@@ -14,3 +14,30 @@ export const DEFAULT_GRADIENT: [string, string] = ["#0E2B45", "#1A5F9A"];
 export function getCategoryGradient(categoryTitle?: string | null): [string, string] {
   return (categoryTitle && CATEGORY_GRADIENTS[categoryTitle]) || DEFAULT_GRADIENT;
 }
+
+/** Lowercase, accent-free key for a category title ("Théorie" → "theorie"). */
+export function categoryKey(title?: string | null): string {
+  return (title ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .trim();
+}
+
+// Accent color per category, used for its icon.
+export const CATEGORY_COLORS: Record<string, string> = {
+  guitare: "#E07A2E",
+  basse: "#8E44AD",
+  piano: "#2E8B57",
+  saxophone: "#D4A017",
+  trompette: "#C0392B",
+  balafon: "#A0522D",
+  percussions: "#D35400",
+  theorie: "#2A7FA5",
+};
+
+export const DEFAULT_CATEGORY_COLOR = "#0E2B45";
+
+export function getCategoryColor(title?: string | null): string {
+  return CATEGORY_COLORS[categoryKey(title)] ?? DEFAULT_CATEGORY_COLOR;
+}

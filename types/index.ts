@@ -2,7 +2,7 @@
 
 export type TagType = "beginner" | "intermediate" | "expert";
 
-export type Category = { id: string; title: string; emoji: string };
+export type Category = { id: string; title: string };
 
 export type Instructor = { id: string; name: string };
 
@@ -45,7 +45,7 @@ export type User = {
   phone: string | null;
   learning_goal: string | null;
   requested_level: TagType | null;
-  user_instruments: { category: { id: string; title: string; emoji: string } }[];
+  user_instruments: { category: { id: string; title: string } }[];
   created_at: string;
 };
 

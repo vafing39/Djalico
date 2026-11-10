@@ -53,7 +53,6 @@ function toCategoryTheme(
   return {
     id: cat.id,
     title: cat.title,
-    emoji: cat.emoji,
     count: t(
       videoCount === 1 ? "categorie.themes.videoCount" : "categorie.themes.videoCountPlural",
       { n: videoCount },

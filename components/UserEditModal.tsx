@@ -1,3 +1,4 @@
+import CategoryIcon from "@/components/CategoryIcon";
 import { useEffect, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -354,7 +355,7 @@ export default function UserEditModal({ user, visible, onClose }: Props) {
                               )
                             }
                           >
-                            <Text style={styles.chipEmoji}>{cat.emoji}</Text>
+                            <CategoryIcon title={cat.title} size={20} />
                             <Text
                               style={[
                                 styles.chipText,
@@ -462,7 +463,6 @@ const styles = StyleSheet.create({
     borderColor: color.yellow,
     backgroundColor: "#FFF7E6",
   },
-  chipEmoji: { fontSize: 15 },
   chipText: {
     fontSize: 13,
     fontWeight: "600",

@@ -141,7 +141,7 @@ export default function GestionCours() {
                 tagType={course.tag_type}
                 instructor={course.instructor?.name ?? null}
                 metaIcon="musical-notes-outline"
-                metaText={`${course.category ? `${course.category.emoji} ${course.category.title}` : "—"} · ${formatDuration(course.total_duration_seconds)}`}
+                metaText={`${course.category ? course.category.title : "—"} · ${formatDuration(course.total_duration_seconds)}`}
                 published={course.published}
                 showBorder={i < filtered.length - 1}
                 onEdit={() => openEdit(course)}

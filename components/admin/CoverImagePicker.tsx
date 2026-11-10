@@ -57,8 +57,8 @@ export default function CoverImagePicker({ coverImage, setCoverImage }: Props) {
             <View style={styles.iconWrap}>
               <Ionicons name="image-outline" size={28} color={color.navy} />
             </View>
-            <Text style={styles.pickerTitle}>{t("admin.form.chooseImage")}</Text>
-            <Text style={styles.pickerSub}>{t("admin.form.format43")}</Text>
+            <Text style={styles.pickerTitle}>{t("admin.form.importImage")}</Text>
+            <Text style={styles.pickerSub}>{t("admin.form.coverHint")}</Text>
           </>
         )}
       </Pressable>
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   field: { gap: 7 },
   label: { fontSize: 13, fontWeight: "700", color: color.textPrimary },
   picker: {
-    aspectRatio: 4 / 3,
+    height: 140,
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: color.border,

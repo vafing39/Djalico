@@ -13,8 +13,6 @@ type Props = {
   metaIcon: IoniconsName;
   metaText: string;
   // optional — shown only when provided
-  thumbnailWidth?: number;
-  thumbnailHeight?: number;
   subtitle?: string | null;
   instructor?: string | null;
   durationBadge?: string | null; // overlay label on the thumbnail
@@ -31,8 +29,6 @@ export default function AdminListCard({
   tagType,
   metaIcon,
   metaText,
-  thumbnailWidth = 64,
-  thumbnailHeight = 64,
   subtitle,
   instructor,
   durationBadge,
@@ -48,7 +44,11 @@ export default function AdminListCard({
   const thumbnailInner = (
     <>
       {imageUrl ? (
-        <Image source={{ uri: imageUrl }} style={styles.thumbnail} accessibilityLabel={title} />
+        <Image
+          source={{ uri: imageUrl }}
+          style={styles.thumbnail}
+          accessibilityLabel={title}
+        />
       ) : (
         <View style={[styles.thumbnail, styles.thumbnailPlaceholder]} />
       )}
@@ -76,10 +76,7 @@ export default function AdminListCard({
     <View style={[styles.card, showBorder && styles.cardBorder]}>
       {onPlay ? (
         <Pressable
-          style={[
-            styles.thumbnailWrap,
-            { width: thumbnailWidth, height: thumbnailHeight },
-          ]}
+          style={styles.thumbnailWrap}
           onPress={onPlay}
           accessibilityRole="button"
           accessibilityLabel={`${t("common.play")} ${title}`}
@@ -87,14 +84,7 @@ export default function AdminListCard({
           {thumbnailInner}
         </Pressable>
       ) : (
-        <View
-          style={[
-            styles.thumbnailWrap,
-            { width: thumbnailWidth, height: thumbnailHeight },
-          ]}
-        >
-          {thumbnailInner}
-        </View>
+        <View style={styles.thumbnailWrap}>{thumbnailInner}</View>
       )}
 
       <View style={styles.info}>
@@ -141,8 +131,12 @@ export default function AdminListCard({
               accessibilityLabel={t("admin.common.published")}
             />
           ) : published === false ? (
-            <View style={[styles.publishedBadge, { backgroundColor: color.border }]}>
-              <Text style={[styles.publishedBadgeText, { color: color.textMuted }]}>
+            <View
+              style={[styles.publishedBadge, { backgroundColor: color.border }]}
+            >
+              <Text
+                style={[styles.publishedBadgeText, { color: color.textMuted }]}
+              >
                 {t("admin.common.draft")}
               </Text>
             </View>
@@ -175,10 +169,16 @@ export default function AdminListCard({
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: "row", alignItems: "center", padding: 14, gap: 12 },
+  card: { flexDirection: "row", alignItems: "center", padding: 11, gap: 12 },
   cardBorder: { borderBottomWidth: 1, borderBottomColor: color.border },
 
-  thumbnailWrap: { borderRadius: 10, overflow: "hidden", flexShrink: 0 },
+  thumbnailWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 10,
+    overflow: "hidden",
+    flexShrink: 0,
+  },
   thumbnail: { width: "100%", height: "100%", resizeMode: "cover" },
   thumbnailPlaceholder: { backgroundColor: color.border },
   durationBadge: {

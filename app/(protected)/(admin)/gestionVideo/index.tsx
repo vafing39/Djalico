@@ -201,8 +201,6 @@ export default function GestionVideo() {
                 <AdminListCard
                   key={item.id}
                   imageUrl={item.image_url}
-                  thumbnailWidth={80}
-                  thumbnailHeight={52}
                   title={item.title}
                   tagType={item.tag_type}
                   subtitle={item.subtitle}

@@ -189,6 +189,12 @@ export default function ExploreScreen() {
     filteredParcours.length === 0 &&
     filteredVideos.length === 0;
 
+  // Which sections render for the active tab — a section only gets a top margin
+  // when another one sits above it, so every tab starts at the same height.
+  const showThemes = activeTab !== "Parcours" && filteredThemes.length > 0;
+  const showParcours = activeTab !== "Vidéos" && filteredParcours.length > 0;
+  const showVideos = activeTab !== "Parcours" && filteredVideos.length > 0;
+
   return (
     <SafeScreen style={styles.container}>
       <StatusBar barStyle="dark-content" />
@@ -286,7 +292,7 @@ export default function ExploreScreen() {
           ) : (
             <>
               {/* Thèmes — masqués en vue Parcours (les thèmes mènent vers des vidéos) */}
-              {activeTab !== "Parcours" && filteredThemes.length > 0 && (
+              {showThemes && (
                 <>
                   <View
                     style={[styles.sectionHeader, { paddingHorizontal: 24 }]}
@@ -318,11 +324,11 @@ export default function ExploreScreen() {
               )}
 
               {/* Parcours — masqués en vue Vidéos */}
-              {activeTab !== "Vidéos" && filteredParcours.length > 0 && (
+              {showParcours && (
                 <View
                   style={[
                     styles.sectionHeader,
-                    { marginTop: 24, paddingHorizontal: 24 },
+                    { marginTop: showThemes ? 24 : 0, paddingHorizontal: 24 },
                   ]}
                 >
                   <Text style={styles.sectionTitle}>{t("explorer.sectionParcours")}</Text>
@@ -335,7 +341,7 @@ export default function ExploreScreen() {
                   </Pressable>
                 </View>
               )}
-              {activeTab !== "Vidéos" &&
+              {showParcours &&
                 filteredParcours.map((p) => (
                   <VideoCard
                     key={p.id}
@@ -345,11 +351,11 @@ export default function ExploreScreen() {
                 ))}
 
               {/* Vidéos — masquées en vue Parcours */}
-              {activeTab !== "Parcours" && filteredVideos.length > 0 && (
+              {showVideos && (
                 <View
                   style={[
                     styles.sectionHeader,
-                    { marginTop: 24, paddingHorizontal: 24 },
+                    { marginTop: showThemes || showParcours ? 24 : 0, paddingHorizontal: 24 },
                   ]}
                 >
                   <Text style={styles.sectionTitle}>{t("explorer.sectionTrending")}</Text>
@@ -360,7 +366,7 @@ export default function ExploreScreen() {
                   </Pressable>
                 </View>
               )}
-              {activeTab !== "Parcours" &&
+              {showVideos &&
                 filteredVideos.map((v) => (
                   <VideoCard
                     key={v.id}

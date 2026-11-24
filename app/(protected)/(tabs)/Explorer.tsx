@@ -28,6 +28,7 @@ import {
   View,
 } from "react-native";
 import SafeScreen from "@/components/SafeScreen";
+import { matchesSearch } from "@/utils/search";
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const NEWEST_VIDEOS_LIMIT = 5;
@@ -132,15 +133,13 @@ export default function ExploreScreen() {
   const filteredThemes = useMemo(() => {
     const source = q ? themes : previewThemes;
     if (!q) return source;
-    return themes.filter((t) => t.title.toLowerCase().includes(q));
+    return themes.filter((t) => matchesSearch(q, t.title));
   }, [themes, previewThemes, q]);
 
   const filteredParcours = useMemo(() => {
     let results = parcoursItems.filter((p) => isLevelAccessible(p.tagType, userLevel));
     if (q) results = results.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.categorie?.toLowerCase().includes(q)
+      (p) => matchesSearch(q, p.title, p.categorie)
     );
     if (filterLevel) results = results.filter((p) => p.tagType === filterLevel);
     return results;
@@ -149,10 +148,7 @@ export default function ExploreScreen() {
   const filteredVideos = useMemo(() => {
     let results = videoItems.filter((v) => isLevelAccessible(v.tagType, userLevel));
     if (q) results = results.filter(
-      (v) =>
-        v.title.toLowerCase().includes(q) ||
-        v.subtitle?.toLowerCase().includes(q) ||
-        v.categorie?.toLowerCase().includes(q)
+      (v) => matchesSearch(q, v.title, v.subtitle, v.categorie)
     );
     if (filterLevel) results = results.filter((v) => v.tagType === filterLevel);
     return results;

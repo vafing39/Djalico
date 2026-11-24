@@ -32,6 +32,7 @@ import {
   View,
 } from "react-native";
 import SafeScreen from "@/components/SafeScreen";
+import { matchesSearch } from "@/utils/search";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -164,9 +165,7 @@ export default function HomeScreen() {
           );
     if (!q) return byCat;
     return byCat.filter(
-      (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.categorie?.toLowerCase().includes(q),
+      (item) => matchesSearch(q, item.title, item.categorie),
     );
   }, [selectedCategoryId, featuredItems, q]);
 
@@ -177,10 +176,7 @@ export default function HomeScreen() {
         : videoItems.filter((item) => item.categoryId === selectedCategoryId);
     if (!q) return byCat;
     return byCat.filter(
-      (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.subtitle?.toLowerCase().includes(q) ||
-        item.categorie?.toLowerCase().includes(q),
+      (item) => matchesSearch(q, item.title, item.subtitle, item.categorie),
     );
   }, [selectedCategoryId, videoItems, q]);
 

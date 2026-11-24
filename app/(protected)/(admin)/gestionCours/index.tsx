@@ -18,6 +18,7 @@ import AdminListCard from "@/components/AdminListCard";
 import ModalView from "./modal";
 import { color } from "@/config/adminTheme";
 import { useLanguage } from "@/hooks/useLanguage";
+import { matchesSearch } from "@/utils/search";
 
 const LEVELS = [
   { key: "all", labelKey: "common.all" },
@@ -67,7 +68,7 @@ export default function GestionCours() {
     const q = search.trim().toLowerCase();
     return courses.filter((c) => {
       if (activeFilter !== "all" && c.tag_type !== activeFilter) return false;
-      if (q && !c.title.toLowerCase().includes(q)) return false;
+      if (!matchesSearch(q, c.title)) return false;
       return true;
     });
   }, [courses, activeFilter, search]);

@@ -19,6 +19,7 @@ import AdminListCard from "@/components/AdminListCard";
 import ModalView from "./modal";
 import { color } from "@/config/adminTheme";
 import { useLanguage } from "@/hooks/useLanguage";
+import { matchesSearch } from "@/utils/search";
 
 const LEVELS = [
   { key: "all", labelKey: "common.all" },
@@ -81,7 +82,7 @@ export default function GestionVideo() {
   const filteredVideos = useMemo(() => {
     const q = search.trim().toLowerCase();
     return videos.filter((v) => {
-      if (q && !v.title.toLowerCase().includes(q)) return false;
+      if (!matchesSearch(q, v.title)) return false;
       if (activeLevel !== "all" && v.tag_type !== activeLevel) return false;
       if (activeCategoryId !== "all" && v.category?.id !== activeCategoryId)
         return false;

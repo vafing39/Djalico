@@ -16,6 +16,7 @@ import AdminHeader from "@/components/AdminHeader";
 import UserCard from "@/components/UserCard";
 import UserEditModal from "@/components/UserEditModal";
 import { color } from "@/config/adminTheme";
+import { matchesSearch } from "@/utils/search";
 
 export default function GestionUser() {
   const { users, isLoading, error, deleteUser } = useUsers();
@@ -34,11 +35,7 @@ export default function GestionUser() {
     () =>
       users
         .filter((u) => !pendingOnly || u.status === "pending_review")
-        .filter(
-          (u) =>
-            u.name.toLowerCase().includes(search.toLowerCase()) ||
-            u.email.toLowerCase().includes(search.toLowerCase()),
-        ),
+        .filter((u) => matchesSearch(search, u.name, u.email)),
     [users, search, pendingOnly],
   );
 

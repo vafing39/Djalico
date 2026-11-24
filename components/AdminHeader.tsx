@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { color } from "@/config/adminTheme";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -26,6 +26,9 @@ export default function AdminHeader({
   searchPlaceholder,
 }: Props) {
   const { t } = useLanguage();
+  const { width, height } = useWindowDimensions();
+  // Landscape: title, count and add button share one compact row; search stays below.
+  const isLandscape = width > height;
   const hasSearch = searchValue !== undefined && onSearchChange !== undefined;
   const resolvedAddLabel = addLabel ?? t("common.add");
   const resolvedSearchPlaceholder = searchPlaceholder ?? `${t("common.search")}…`;
@@ -35,17 +38,17 @@ export default function AdminHeader({
       colors={[color.navyDeep, color.navy]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={styles.header}
+      style={[styles.header, isLandscape && styles.headerLandscape]}
     >
       <View style={styles.headerRow}>
         <View>
           <Text style={styles.eyebrow}>{t("admin.settings.eyebrow")}</Text>
           <Text style={styles.title}>{title}</Text>
         </View>
-        <View style={styles.headerRight}>
-          <View style={styles.countBadge}>
-            <Text style={styles.countText}>{count}</Text>
-            <Text style={styles.countLabel}>{countLabel}</Text>
+        <View style={[styles.headerRight, isLandscape && styles.headerRightLandscape]}>
+          <View style={[styles.countBadge, isLandscape && styles.countBadgeLandscape]}>
+            <Text style={[styles.countText, isLandscape && styles.countTextLandscape]}>{count}</Text>
+            <Text style={[styles.countLabel, isLandscape && styles.countLabelLandscape]}>{countLabel}</Text>
           </View>
           <Pressable style={styles.addBtn} onPress={onAdd}>
             <Ionicons name="add" size={22} color={color.navy} />
@@ -96,6 +99,11 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 28,
     gap: 14,
   },
+  headerLandscape: {
+    paddingTop: 10,
+    paddingBottom: 12,
+    gap: 10,
+  },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -114,6 +122,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
   },
   headerRight: { alignItems: "flex-end", gap: 10 },
+  headerRightLandscape: { flexDirection: "row", alignItems: "center" },
   countBadge: {
     backgroundColor: "rgba(255,255,255,0.1)",
     borderRadius: 14,
@@ -121,8 +130,16 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: "center",
   },
+  countBadgeLandscape: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: 6,
+    paddingHorizontal: 14,
+  },
   countText: { fontSize: 24, fontWeight: "800", color: color.white },
+  countTextLandscape: { fontSize: 18 },
   countLabel: { fontSize: 11, color: "rgba(255,255,255,0.5)", marginTop: 1 },
+  countLabelLandscape: { fontSize: 12, marginTop: 0 },
   addBtn: {
     flexDirection: "row",
     alignItems: "center",

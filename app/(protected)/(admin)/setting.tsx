@@ -23,6 +23,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SafeScreen from "@/components/SafeScreen";
@@ -237,6 +238,9 @@ const LANGUAGES = [
 export default function Setting() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  // Landscape: title and profile card share one compact row.
+  const isLandscape = width > height;
   const [darkMode, setDarkMode] = useState(false);
   const [notifications, setNotifications] = useState(true);
   const [langModalVisible, setLangModalVisible] = useState(false);
@@ -337,18 +341,29 @@ export default function Setting() {
         colors={[color.navyDeep, color.navy]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + 16 }]}
+        style={[
+          styles.header,
+          isLandscape && styles.headerLandscape,
+          { paddingTop: insets.top + (isLandscape ? 10 : 16) },
+        ]}
       >
-        <Text style={styles.headerEyebrow}>{t("admin.settings.eyebrow")}</Text>
-        <Text style={styles.headerTitle}>{t("admin.settings.title")}</Text>
+        <View style={isLandscape && styles.headerTitleBlockLandscape}>
+          <Text style={styles.headerEyebrow}>{t("admin.settings.eyebrow")}</Text>
+          <Text style={[styles.headerTitle, isLandscape && styles.headerTitleLandscape]}>
+            {t("admin.settings.title")}
+          </Text>
+        </View>
 
         {/* Profile card */}
-        <View style={styles.profileCard}>
+        <View style={[styles.profileCard, isLandscape && styles.profileCardLandscape]}>
           <View style={styles.avatarWrapper}>
             {profile?.avatar_url ? (
-              <Image source={{ uri: profile.avatar_url }} style={styles.avatar} />
+              <Image
+                source={{ uri: profile.avatar_url }}
+                style={[styles.avatar, isLandscape && styles.avatarLandscape]}
+              />
             ) : (
-              <View style={[styles.avatar, styles.avatarPlaceholder]}>
+              <View style={[styles.avatar, styles.avatarPlaceholder, isLandscape && styles.avatarLandscape]}>
                 <Text style={styles.avatarInitial}>
                   {profile?.name?.[0]?.toUpperCase() ?? "?"}
                 </Text>
@@ -759,6 +774,13 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
   },
+  headerLandscape: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    paddingBottom: 12,
+  },
+  headerTitleBlockLandscape: { flex: 1 },
   headerEyebrow: {
     fontSize: 12,
     color: "rgba(255,255,255,0.5)",
@@ -772,6 +794,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
     marginBottom: 20,
   },
+  headerTitleLandscape: { marginBottom: 0 },
 
   profileCard: {
     flexDirection: "row",
@@ -781,7 +804,16 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 14,
   },
+  profileCardLandscape: {
+    flexShrink: 1,
+    maxWidth: 320,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    gap: 10,
+    borderRadius: 16,
+  },
   avatarWrapper: { position: "relative" },
+  avatarLandscape: { width: 40, height: 40, borderRadius: 12 },
   avatar: {
     width: 52,
     height: 52,

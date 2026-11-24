@@ -108,12 +108,11 @@ function CourseStatsBar({
   totalSeconds: number;
 }) {
   const { t } = useLanguage();
-  const totalHours = Math.floor(totalSeconds / 3600);
   const stats = [
     { labelKey: "mesCours.statCourses",     value: String(total)       },
     { labelKey: "mesCours.statInProgress",  value: String(inProgress)  },
     { labelKey: "mesCours.statDone",        value: String(done)        },
-    { labelKey: "mesCours.statHours",       value: `${totalHours}h`    },
+    { labelKey: "mesCours.statHours",       value: formatDuration(totalSeconds) },
   ] as const;
 
   return (

@@ -49,16 +49,6 @@ const TAG_STYLES = {
   beginner:     { bg: "rgba(181,212,244,0.4)",  text: "#185FA5",  dot: "#3A8FD4"        },
 };
 
-function formatLessonDuration(seconds: number): string {
-  if (!seconds) return "—";
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  if (m < 60) return `${m}min${s > 0 ? ` ${s}s` : ""}`;
-  const h = Math.floor(m / 60);
-  const rem = m % 60;
-  return `${h}h${rem > 0 ? ` ${rem}min` : ""}`;
-}
-
 function toRenderLesson(lesson: Lesson, progress: VideoProgressStore): RenderLesson {
   const pct = progress[lesson.video_id]?.pct ?? 0;
   const status: LessonStatus = pct >= 0.9 ? "done" : pct > 0 ? "current" : "available";
@@ -67,7 +57,7 @@ function toRenderLesson(lesson: Lesson, progress: VideoProgressStore): RenderLes
     videoId: lesson.video_id,
     index: lesson.index,
     title: lesson.title,
-    duration: formatLessonDuration(lesson.duration_seconds),
+    duration: formatDuration(lesson.duration_seconds),
     status,
     url: lesson.video?.url ?? "",
   };

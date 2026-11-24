@@ -1,11 +1,14 @@
-// Formats a total duration (course, parcours…) as "—", "X min", "Xh" or "Xh Ymin".
-// Leftover seconds round up to the next minute so short content never shows "0 min".
+// Formats a duration (video, course, parcours…) exactly as "Xh Ymin Zs", with no rounding.
+// Zero parts are omitted ("1h 30s", "45s", "2h"); empty/zero durations show "—".
 export function formatDuration(seconds: number | null | undefined): string {
   if (!seconds || seconds <= 0) return "—";
-  const totalMin = Math.ceil(seconds / 60);
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  if (h > 0 && m > 0) return `${h}h ${m}min`;
-  if (h > 0) return `${h}h`;
-  return `${m} min`;
+  const total = Math.floor(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const parts: string[] = [];
+  if (h > 0) parts.push(`${h}h`);
+  if (m > 0) parts.push(`${m}min`);
+  if (s > 0) parts.push(`${s}s`);
+  return parts.join(" ");
 }

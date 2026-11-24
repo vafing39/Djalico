@@ -78,11 +78,11 @@ function toParcoursItem(p: Parcours, t: (key: string) => string) {
 
 function toVideoItem(v: Video, t: (key: string) => string) {
   const catTitle = v.category?.title ?? "";
-  const mins = Math.floor(v.duration_seconds / 60);
+  const duration = formatDuration(v.duration_seconds);
   return {
     id: v.id,
     title: v.title,
-    subtitle: v.subtitle ? `${v.subtitle} · ${mins} min` : `${catTitle} · ${mins} min`,
+    subtitle: v.subtitle ? `${v.subtitle} · ${duration}` : `${catTitle} · ${duration}`,
     image: v.image_url ?? "",
     tag: t(`common.level.${v.tag_type}`),
     tagType: v.tag_type,

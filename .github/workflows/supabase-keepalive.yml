@@ -1,0 +1,47 @@
+# Keeps the Supabase free-tier project from being paused for inactivity
+# (Supabase pauses after 7 days without activity). Runs every 3 days and
+# performs a lightweight read through the REST API, which hits Postgres.
+#
+# Required repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_URL       same value as EXPO_PUBLIC_SUPABASE_URL
+#   SUPABASE_ANON_KEY  same value as EXPO_PUBLIC_SUPABASE_ANON_KEY
+#
+# Scheduled workflows only run from the default branch (main).
+
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "0 9 */3 * *" # 09:00 UTC every 3 days
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::SUPABASE_URL or SUPABASE_ANON_KEY secret is missing"
+            exit 1
+          fi
+
+          # cgu_versions is readable without authentication (RLS "read all").
+          status=$(curl -sS -o response.json -w "%{http_code}" \
+            --retry 3 --retry-delay 10 \
+            "$SUPABASE_URL/rest/v1/cgu_versions?select=*&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+
+          echo "HTTP $status"
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::Supabase ping failed with HTTP $status"
+            cat response.json
+            exit 1
+          fi

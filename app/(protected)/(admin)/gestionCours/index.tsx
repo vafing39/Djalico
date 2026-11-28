@@ -1,3 +1,5 @@
+import BottomSpacer from "@/components/BottomSpacer";
+import { formatDuration } from "@/utils/duration";
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -8,7 +10,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useCourses } from "@/hooks/useCourses";
 import type { Course } from "@/types";
 import AdminHeader from "@/components/AdminHeader";
@@ -16,14 +18,7 @@ import AdminListCard from "@/components/AdminListCard";
 import ModalView from "./modal";
 import { color } from "@/config/adminTheme";
 import { useLanguage } from "@/hooks/useLanguage";
-
-function formatDuration(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  if (h > 0 && m > 0) return `${h}h ${m}min`;
-  if (h > 0) return `${h}h`;
-  return `${m}min`;
-}
+import { matchesSearch } from "@/utils/search";
 
 const LEVELS = [
   { key: "all", labelKey: "common.all" },
@@ -73,13 +68,13 @@ export default function GestionCours() {
     const q = search.trim().toLowerCase();
     return courses.filter((c) => {
       if (activeFilter !== "all" && c.tag_type !== activeFilter) return false;
-      if (q && !c.title.toLowerCase().includes(q)) return false;
+      if (!matchesSearch(q, c.title)) return false;
       return true;
     });
   }, [courses, activeFilter, search]);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <AdminHeader
         title={t("admin.courses.title")}
         count={courses.length}
@@ -147,7 +142,7 @@ export default function GestionCours() {
                 tagType={course.tag_type}
                 instructor={course.instructor?.name ?? null}
                 metaIcon="musical-notes-outline"
-                metaText={`${course.category ? `${course.category.emoji} ${course.category.title}` : "—"} · ${formatDuration(course.total_duration_seconds)}`}
+                metaText={`${course.category ? course.category.title : "—"} · ${formatDuration(course.total_duration_seconds)}`}
                 published={course.published}
                 showBorder={i < filtered.length - 1}
                 onEdit={() => openEdit(course)}
@@ -157,7 +152,7 @@ export default function GestionCours() {
           </View>
         )}
 
-        <View style={{ height: 100 }} />
+        <BottomSpacer />
       </ScrollView>
 
       <ModalView
@@ -165,7 +160,7 @@ export default function GestionCours() {
         onClose={() => setModalVisible(false)}
         course={editingCourse}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

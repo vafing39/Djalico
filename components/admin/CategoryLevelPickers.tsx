@@ -35,7 +35,7 @@ export default function CategoryLevelPickers({
           >
             <Picker.Item label={t("admin.form.noneFem")} value="" color={Platform.OS === "ios" ? color.white : undefined} />
             {categories.map((c) => (
-              <Picker.Item key={c.id} label={`${c.emoji} ${c.title}`} value={c.id} color={Platform.OS === "ios" ? color.white : undefined} />
+              <Picker.Item key={c.id} label={c.title} value={c.id} color={Platform.OS === "ios" ? color.white : undefined} />
             ))}
           </Picker>
         </View>

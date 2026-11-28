@@ -1,3 +1,6 @@
+import CoverFallback from "@/components/CoverFallback";
+import BottomSpacer from "@/components/BottomSpacer";
+import { formatDuration } from "@/utils/duration";
 import { color } from "@/config/color";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -13,7 +16,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useCourses } from "@/hooks/useCourses";
 import { useLessons } from "@/hooks/useLessons";
 import { useVideos } from "@/hooks/useVideos";
@@ -31,14 +34,6 @@ const TAG_STYLES = {
   intermediate: { bg: "rgba(29,158,117,0.12)",  text: "#0F6E56", dot: "#1D9E75"       },
   beginner:     { bg: "rgba(181,212,244,0.4)",   text: "#185FA5", dot: "#3A8FD4"       },
 };
-
-function formatDuration(seconds: number): string {
-  if (!seconds) return "—";
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  if (h === 0) return `${m}min`;
-  return `${h}h${m > 0 ? ` ${m}min` : ""}`;
-}
 
 // ─── ActiveCourseCard ─────────────────────────────────────────────────────────
 
@@ -69,7 +64,7 @@ function ActiveCourseCard({
         {course.image_url ? (
           <Image source={{ uri: course.image_url }} style={styles.heroImage} />
         ) : (
-          <View style={[styles.heroImage, { backgroundColor: color.deepBlue }]} />
+          <CoverFallback style={styles.heroImage} />
         )}
 
         <LinearGradient colors={["transparent", "rgba(14,43,69,0.85)"]} style={styles.heroOverlay} />
@@ -113,12 +108,11 @@ function CourseStatsBar({
   totalSeconds: number;
 }) {
   const { t } = useLanguage();
-  const totalHours = Math.floor(totalSeconds / 3600);
   const stats = [
     { labelKey: "mesCours.statCourses",     value: String(total)       },
     { labelKey: "mesCours.statInProgress",  value: String(inProgress)  },
     { labelKey: "mesCours.statDone",        value: String(done)        },
-    { labelKey: "mesCours.statHours",       value: `${totalHours}h`    },
+    { labelKey: "mesCours.statHours",       value: formatDuration(totalSeconds) },
   ] as const;
 
   return (
@@ -184,7 +178,7 @@ function CourseListItem({
           {course.image_url ? (
             <Image source={{ uri: course.image_url }} style={styles.courseThumb} />
           ) : (
-            <View style={[styles.courseThumb, { backgroundColor: color.deepBlue }]} />
+            <CoverFallback size="small" style={styles.courseThumb} />
           )}
           {isComplete && (
             <View style={styles.completedOverlay}>
@@ -300,7 +294,7 @@ export default function MesCoursScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <LinearGradient colors={[color.bgGradientTop, color.bgGradientBottom]} style={styles.gradient}>
 
@@ -370,10 +364,10 @@ export default function MesCoursScreen() {
             ))}
           </View>
 
-          <View style={{ height: 110 }} />
+          <BottomSpacer />
         </ScrollView>
       </LinearGradient>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

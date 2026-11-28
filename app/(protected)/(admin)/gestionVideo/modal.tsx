@@ -23,7 +23,7 @@ import {
   View,
 } from "react-native";
 import ModalHeader from "@/components/admin/ModalHeader";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useVideos } from "@/hooks/useVideos";
 import { supabase } from "@/utils/supabase";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -159,7 +159,7 @@ export default function ModalView({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("categories")
-        .select("id, title, emoji")
+        .select("id, title")
         .order("title");
       if (error) throw error;
       return data;
@@ -270,7 +270,7 @@ export default function ModalView({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.container}>
+      <SafeScreen style={styles.container}>
         <ModalHeader
           title={isEdit ? t("admin.modals.video.editTitle") : t("admin.modals.video.addTitle")}
           subtitle={isEdit ? video!.title : t("admin.modals.video.newSubtitle")}
@@ -459,7 +459,7 @@ export default function ModalView({
           <View style={{ height: 40 }} />
         </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </Modal>
   );
 }

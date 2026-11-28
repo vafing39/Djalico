@@ -12,7 +12,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
+import { useCguVersion } from "@/hooks/useCguVersion";
 
 const C = {
   navy: "#103149",
@@ -34,11 +36,18 @@ export default function LegalScreen() {
   const insets = useSafeAreaInsets();
   const { t, language } = useLanguage();
   const { type } = useLocalSearchParams<{ type: string }>();
+  const { content: onlineContent } = useCguVersion();
   const locale = LEGAL_CONTENT[language] ?? LEGAL_CONTENT.fr;
-  const content = locale[type ?? "mentions"] ?? locale.mentions;
+  const localContent = locale[type ?? "mentions"] ?? locale.mentions;
+  // "cgu" alone can be served from the DB-provided content for the current
+  // version when present (updatable without a deploy) — every other type
+  // (mentions/privacy/cookies) stays purely local, as before.
+  const onlineCguContent =
+    onlineContent?.[language as "fr" | "en"] ?? onlineContent?.fr;
+  const content = type === "cgu" && onlineCguContent ? onlineCguContent : localContent;
 
   return (
-    <SafeAreaView style={styles.container} edges={["left", "right", "bottom"]}>
+    <SafeScreen style={styles.container} edges={["left", "right", "bottom"]}>
       <StatusBar style="light" />
       {/* Header */}
       <LinearGradient
@@ -47,7 +56,13 @@ export default function LegalScreen() {
         end={{ x: 1, y: 1 }}
         style={[styles.header, { paddingTop: insets.top + 14 }]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => router.back()}
+          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+        >
           <Ionicons name="chevron-back" size={20} color={C.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={2}>
@@ -78,7 +93,7 @@ export default function LegalScreen() {
 
         <View style={{ height: 40 }} />
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Alert,
   ScrollView,
@@ -16,7 +17,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { z } from "zod";
 import { isStrongPassword } from "@/utils/passwordRules";
 
@@ -69,24 +71,38 @@ export default function ChangePasswordScreen() {
     mode: "onChange",
   });
 
-  const onSubmit = handleSubmit(async (data) => {
-    try {
-      await updatePassword(data.newPassword);
-      Alert.alert(
-        t("settings.alert.passwordChangedTitle"),
-        t("settings.alert.passwordChangedBody"),
-      );
-      router.back();
-    } catch (err: any) {
-      Alert.alert(t("common.error"), err?.message ?? t("settings.alert.cannotUpdatePassword"));
-    }
-  });
+  const onSubmit = handleSubmit(
+    async (data) => {
+      try {
+        await updatePassword(data.newPassword);
+        Alert.alert(
+          t("settings.alert.passwordChangedTitle"),
+          t("settings.alert.passwordChangedBody"),
+        );
+        router.back();
+      } catch (err: any) {
+        Alert.alert(t("common.error"), err?.message ?? t("settings.alert.cannotUpdatePassword"));
+      }
+    },
+    (formErrors) => {
+      const firstError = Object.values(formErrors)[0];
+      if (firstError?.message) {
+        AccessibilityInfo.announceForAccessibility(firstError.message as string);
+      }
+    },
+  );
 
   return (
-    <SafeAreaView style={styles.container} edges={["left", "right", "bottom"]}>
+    <SafeScreen style={styles.container} edges={["left", "right", "bottom"]}>
       <StatusBar style="light" />
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => router.back()}
+          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+        >
           <ChevronLeft size={20} color={COLORS.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t("settings.passwordModal.title")}</Text>
@@ -176,7 +192,7 @@ export default function ChangePasswordScreen() {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

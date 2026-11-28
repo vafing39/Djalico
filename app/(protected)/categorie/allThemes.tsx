@@ -1,3 +1,4 @@
+import { CATEGORY_GRADIENTS, DEFAULT_GRADIENT } from "@/config/categoryGradients";
 import { ThemeCard } from "@/components/ThemeCard";
 import { color } from "@/config/color";
 import { useCategories } from "@/hooks/useCategories";
@@ -8,17 +9,8 @@ import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React, { useMemo } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 
-const CATEGORY_GRADIENTS: Record<string, [string, string]> = {
-  Guitare: ["#0E2B45", "#1A5F9A"],
-  Piano: ["#2E4A1E", "#5A8A3C"],
-  Saxophone: ["#1a3d5c", "#2A7FA5"],
-  Trompette: ["#7B4F2E", "#C4813D"],
-  Basse: ["#0D3348", "#1E6B8A"],
-  Balafon: ["#5C2E00", "#A0522D"],
-};
-const DEFAULT_GRADIENT: [string, string] = ["#0E2B45", "#1A5F9A"];
 
 function toCategoryTheme(
   cat: Category,
@@ -28,7 +20,6 @@ function toCategoryTheme(
   return {
     id: cat.id,
     title: cat.title,
-    emoji: cat.emoji,
     count: t(
       videoCount === 1 ? "categorie.themes.videoCount" : "categorie.themes.videoCountPlural",
       { n: videoCount },
@@ -41,7 +32,13 @@ function Header({ count }: { count: number }) {
   const { t } = useLanguage();
   return (
     <View style={styles.headerWrap}>
-      <Pressable style={styles.backBtn} onPress={() => router.back()}>
+      <Pressable
+        style={styles.backBtn}
+        onPress={() => router.back()}
+        hitSlop={{ top: 3, bottom: 3, left: 3, right: 3 }}
+        accessibilityRole="button"
+        accessibilityLabel={t("common.back")}
+      >
         <Feather name="arrow-left" size={18} color="#fff" />
       </Pressable>
       <View style={styles.header}>
@@ -77,7 +74,7 @@ export default function AllThemesScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <FlatList
         data={themes}
         keyExtractor={(item) => item.id}
@@ -99,7 +96,7 @@ export default function AllThemesScreen() {
         )}
         ListFooterComponent={<View style={{ height: 110 }} />}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

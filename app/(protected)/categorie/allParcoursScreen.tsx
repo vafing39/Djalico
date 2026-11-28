@@ -1,3 +1,4 @@
+import { formatDuration } from "@/utils/duration";
 import { color } from "@/config/color";
 import ParcoursCard, { type ParcoursCardItem } from "@/components/ParcoursCard";
 import { Feather } from "@expo/vector-icons";
@@ -12,14 +13,6 @@ import { isLevelAccessible } from "@/utils/level";
 import type { Parcours } from "@/types";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatDuration(seconds: number): string {
-  if (!seconds) return "—";
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  if (h === 0) return `${m}min`;
-  return `${h}h${m > 0 ? ` ${m}min` : ""}`;
-}
 
 function toCardItem(p: Parcours, t: (key: string) => string): ParcoursCardItem {
   return {
@@ -39,7 +32,13 @@ function Header({ count, title }: { count: number; title?: string }) {
   const { t } = useLanguage();
   return (
     <View>
-      <Pressable style={styles.backBtn} onPress={() => router.back()}>
+      <Pressable
+        style={styles.backBtn}
+        onPress={() => router.back()}
+        hitSlop={{ top: 3, bottom: 3, left: 3, right: 3 }}
+        accessibilityRole="button"
+        accessibilityLabel={t("common.back")}
+      >
         <Feather name="arrow-left" size={18} color="#fff" />
       </Pressable>
       <View style={styles.header}>

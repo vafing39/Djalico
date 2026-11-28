@@ -1,10 +1,8 @@
 import { Tabs, usePathname } from "expo-router";
 import React from "react";
-import { Platform } from "react-native";
 
 import { HapticTab } from "@/components/Archives/HapticTab";
 import { IconSymbol } from "@/components/ui/IconSymbol";
-import TabBarBackground from "@/components/ui/TabBarBackground";
 import { useLanguage } from "@/hooks/useLanguage";
 
 const COLORS = {
@@ -18,14 +16,7 @@ const COLORS = {
   softGray: "#9AA6B2",
 };
 
-const TAB_BAR_STYLE = Platform.select({
-  ios: {
-    // Use a transparent background on iOS to show the blur effect
-    position: "absolute" as const,
-    backgroundColor: "transparent",
-  },
-  default: {},
-});
+const TAB_BAR_STYLE = { backgroundColor: COLORS.navy, borderTopWidth: 0 };
 
 // Settings sub-screens that should render full-screen, without the tab bar
 const SETTINGS_SUBSCREENS = ["/settings/language", "/settings/editProfile"];
@@ -38,10 +29,10 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: COLORS.navy,
+        tabBarActiveTintColor: "#FFFFFF",
+        tabBarInactiveTintColor: "rgba(255,255,255,0.55)",
         headerShown: false,
         tabBarButton: HapticTab,
-        tabBarBackground: TabBarBackground,
         tabBarStyle: hideTabBar ? { display: "none" } : TAB_BAR_STYLE,
       }}
     >

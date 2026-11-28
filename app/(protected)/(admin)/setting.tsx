@@ -1,3 +1,4 @@
+import BottomSpacer from "@/components/BottomSpacer";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
@@ -22,8 +23,10 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useAuth } from "@/hooks/useAuth";
 import { color } from "@/config/adminTheme";
@@ -235,6 +238,9 @@ const LANGUAGES = [
 export default function Setting() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  // Landscape: title and profile card share one compact row.
+  const isLandscape = width > height;
   const [darkMode, setDarkMode] = useState(false);
   const [notifications, setNotifications] = useState(true);
   const [langModalVisible, setLangModalVisible] = useState(false);
@@ -254,6 +260,7 @@ export default function Setting() {
     updateProfilePending,
     uploadAvatar,
     uploadAvatarPending,
+    isAdmin,
   } = useAuth();
 
   const adminProfileSchema = useMemo(() => makeAdminProfileSchema(t), [t]);
@@ -327,25 +334,36 @@ export default function Setting() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={["left", "right", "bottom"]}>
+    <SafeScreen style={styles.container} edges={["left", "right"]}>
       <StatusBar style="light" />
       {/* ── Header ── */}
       <LinearGradient
         colors={[color.navyDeep, color.navy]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + 16 }]}
+        style={[
+          styles.header,
+          isLandscape && styles.headerLandscape,
+          { paddingTop: insets.top + (isLandscape ? 10 : 16) },
+        ]}
       >
-        <Text style={styles.headerEyebrow}>{t("admin.settings.eyebrow")}</Text>
-        <Text style={styles.headerTitle}>{t("admin.settings.title")}</Text>
+        <View style={isLandscape && styles.headerTitleBlockLandscape}>
+          <Text style={styles.headerEyebrow}>{t("admin.settings.eyebrow")}</Text>
+          <Text style={[styles.headerTitle, isLandscape && styles.headerTitleLandscape]}>
+            {t("admin.settings.title")}
+          </Text>
+        </View>
 
         {/* Profile card */}
-        <View style={styles.profileCard}>
+        <View style={[styles.profileCard, isLandscape && styles.profileCardLandscape]}>
           <View style={styles.avatarWrapper}>
             {profile?.avatar_url ? (
-              <Image source={{ uri: profile.avatar_url }} style={styles.avatar} />
+              <Image
+                source={{ uri: profile.avatar_url }}
+                style={[styles.avatar, isLandscape && styles.avatarLandscape]}
+              />
             ) : (
-              <View style={[styles.avatar, styles.avatarPlaceholder]}>
+              <View style={[styles.avatar, styles.avatarPlaceholder, isLandscape && styles.avatarLandscape]}>
                 <Text style={styles.avatarInitial}>
                   {profile?.name?.[0]?.toUpperCase() ?? "?"}
                 </Text>
@@ -399,7 +417,7 @@ export default function Setting() {
             label={t("settings.mentions")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "mentions" },
               })
             }
@@ -411,7 +429,7 @@ export default function Setting() {
             label={t("settings.cgu")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "cgu" },
               })
             }
@@ -423,7 +441,7 @@ export default function Setting() {
             label={t("settings.privacy")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "privacy" },
               })
             }
@@ -435,7 +453,7 @@ export default function Setting() {
             label={t("settings.cookies")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "cookies" },
               })
             }
@@ -534,7 +552,7 @@ export default function Setting() {
           presentationStyle="pageSheet"
           onRequestClose={() => setAuditModalVisible(false)}
         >
-          <SafeAreaView style={auditModalStyles.container}>
+          <SafeScreen style={auditModalStyles.container}>
             {/* Header */}
             <View style={auditModalStyles.header}>
               <View>
@@ -546,6 +564,9 @@ export default function Setting() {
               <Pressable
                 style={auditModalStyles.closeBtn}
                 onPress={() => setAuditModalVisible(false)}
+                hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.close")}
               >
                 <Ionicons name="close" size={20} color={color.textPrimary} />
               </Pressable>
@@ -573,7 +594,7 @@ export default function Setting() {
                 showsVerticalScrollIndicator={false}
               />
             )}
-          </SafeAreaView>
+          </SafeScreen>
         </Modal>
 
         {/* ── Profile modal ── */}
@@ -703,21 +724,23 @@ export default function Setting() {
           </KeyboardAvoidingView>
         </Modal>
 
-        {/* ── Sécurité & gestion ── */}
-        <Section title={t("admin.settings.sectionSecurity")}>
-          <SettingItem
-            icon="shield-outline"
-            iconBg="#FFF3CD"
-            iconColor="#F59E0B"
-            label={t("admin.settings.activityLog")}
-            sublabel={`${auditEntries.length} ${t("admin.settings.entries")}`}
-            onPress={() => {
-              refetchAudit();
-              setAuditModalVisible(true);
-            }}
-            isLast
-          />
-        </Section>
+        {/* ── Sécurité & gestion (admin only — audit_log RLS) ── */}
+        {isAdmin && (
+          <Section title={t("admin.settings.sectionSecurity")}>
+            <SettingItem
+              icon="shield-outline"
+              iconBg="#FFF3CD"
+              iconColor="#F59E0B"
+              label={t("admin.settings.activityLog")}
+              sublabel={`${auditEntries.length} ${t("admin.settings.entries")}`}
+              onPress={() => {
+                refetchAudit();
+                setAuditModalVisible(true);
+              }}
+              isLast
+            />
+          </Section>
+        )}
 
         {/* ── Déconnexion ── */}
         <Section title={t("admin.settings.sectionAccount")}>
@@ -733,9 +756,9 @@ export default function Setting() {
           />
         </Section>
 
-        <View style={{ height: 100 }} />
+        <BottomSpacer />
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 
@@ -751,6 +774,13 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
   },
+  headerLandscape: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    paddingBottom: 12,
+  },
+  headerTitleBlockLandscape: { flex: 1 },
   headerEyebrow: {
     fontSize: 12,
     color: "rgba(255,255,255,0.5)",
@@ -764,6 +794,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
     marginBottom: 20,
   },
+  headerTitleLandscape: { marginBottom: 0 },
 
   profileCard: {
     flexDirection: "row",
@@ -773,7 +804,16 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 14,
   },
+  profileCardLandscape: {
+    flexShrink: 1,
+    maxWidth: 320,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    gap: 10,
+    borderRadius: 16,
+  },
   avatarWrapper: { position: "relative" },
+  avatarLandscape: { width: 40, height: 40, borderRadius: 12 },
   avatar: {
     width: 52,
     height: 52,

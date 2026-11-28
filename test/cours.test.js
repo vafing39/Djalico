@@ -5,7 +5,7 @@ let supabase;
 
 const TEST_COURSE = {
   title: "[TEST] cours",
-  instructor: "Instructeur Test",
+  instructor_id: null,
   tag_type: "beginner",
   total_duration_seconds: 300,
   category_id: null,
@@ -13,6 +13,7 @@ const TEST_COURSE = {
 };
 
 let courseId = null;
+let userId = null;
 
 describe("Cours", () => {
   beforeAll(async () => {
@@ -28,11 +29,12 @@ describe("Cours", () => {
         "Set EXPO_PUBLIC_TEST_EMAIL and EXPO_PUBLIC_TEST_PASSWORD in .env",
       );
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data: authData, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
     if (error) throw new Error(`Auth failed: ${error.message}`);
+    userId = authData.user.id;
   });
 
   afterAll(async () => {
@@ -52,7 +54,7 @@ describe("Cours", () => {
     expect(error).toBeNull();
     expect(data).toBeDefined();
     expect(data.title).toBe(TEST_COURSE.title);
-    expect(data.instructor).toBe(TEST_COURSE.instructor);
+    expect(data.instructor_id).toBeNull();
     expect(data.tag_type).toBe(TEST_COURSE.tag_type);
 
     courseId = data.id;
@@ -63,19 +65,19 @@ describe("Cours", () => {
 
     const { error } = await supabase
       .from("courses")
-      .update({ title: "[TEST] cours updated", instructor: "Nouvel Instructeur" })
+      .update({ title: "[TEST] cours updated", instructor_id: userId })
       .eq("id", courseId);
 
     expect(error).toBeNull();
 
     const { data } = await supabase
       .from("courses")
-      .select("title, instructor")
+      .select("title, instructor_id")
       .eq("id", courseId)
       .single();
 
     expect(data.title).toBe("[TEST] cours updated");
-    expect(data.instructor).toBe("Nouvel Instructeur");
+    expect(data.instructor_id).toBe(userId);
   });
 
   it("deletes a cours", async () => {

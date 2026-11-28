@@ -1,9 +1,10 @@
+import { homeRouteFor } from "@/contexts/authContext";
 import { useAuth } from "@/hooks/useAuth";
 import { Redirect } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 
 export default function Index() {
-  const { session, isAdmin, isLoading, loginPending } = useAuth();
+  const { session, profile, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -15,9 +16,5 @@ export default function Index() {
 
   if (!session) return <Redirect href="/login" />;
 
-  return (
-    <Redirect
-      href={isAdmin ? "/(protected)/(admin)/home" : "/(protected)/(tabs)"}
-    />
-  );
+  return <Redirect href={homeRouteFor(profile?.role)} />;
 }

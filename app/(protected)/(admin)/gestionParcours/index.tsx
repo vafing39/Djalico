@@ -1,3 +1,5 @@
+import BottomSpacer from "@/components/BottomSpacer";
+import { formatDuration } from "@/utils/duration";
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -8,7 +10,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useParcours } from "@/hooks/useParcours";
 import type { Parcours } from "@/types";
 import AdminHeader from "@/components/AdminHeader";
@@ -16,14 +18,7 @@ import AdminListCard from "@/components/AdminListCard";
 import ModalView from "./modal";
 import { color } from "@/config/adminTheme";
 import { useLanguage } from "@/hooks/useLanguage";
-
-function formatDuration(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  if (h > 0 && m > 0) return `${h}h ${m}min`;
-  if (h > 0) return `${h}h`;
-  return `${m}min`;
-}
+import { matchesSearch } from "@/utils/search";
 
 const LEVELS = [
   { key: "all", labelKey: "common.all" },
@@ -68,13 +63,13 @@ export default function GestionParcours() {
     const q = search.trim().toLowerCase();
     return parcours.filter((p) => {
       if (activeFilter !== "all" && p.tag_type !== activeFilter) return false;
-      if (q && !p.title.toLowerCase().includes(q)) return false;
+      if (!matchesSearch(q, p.title)) return false;
       return true;
     });
   }, [parcours, activeFilter, search]);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <AdminHeader
         title={t("admin.parcours.title")}
         count={parcours.length}
@@ -117,7 +112,7 @@ export default function GestionParcours() {
                 tagType={p.tag_type}
                 instructor={p.instructor?.name ?? null}
                 metaIcon="map-outline"
-                metaText={`${p.category ? `${p.category.emoji} ${p.category.title}` : "—"} · ${formatDuration(p.total_duration_seconds)}`}
+                metaText={`${p.category ? p.category.title : "—"} · ${formatDuration(p.total_duration_seconds)}`}
                 published={p.published}
                 showBorder={i < filtered.length - 1}
                 onEdit={() => handleEdit(p)}
@@ -127,7 +122,7 @@ export default function GestionParcours() {
           </View>
         )}
 
-        <View style={{ height: 100 }} />
+        <BottomSpacer />
       </ScrollView>
 
       <ModalView
@@ -135,7 +130,7 @@ export default function GestionParcours() {
         onClose={() => { setModalVisible(false); setEditingParcours(null); }}
         parcours={editingParcours}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

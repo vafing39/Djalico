@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { color } from "@/config/adminTheme";
+import { useLanguage } from "@/hooks/useLanguage";
 
 type Props = {
   title: string;
@@ -22,6 +23,7 @@ export default function ModalHeader({
   onClose,
   onSubmit,
 }: Props) {
+  const { t } = useLanguage();
   const barAnimRef = useRef(new Animated.Value(-80));
   const barAnim = barAnimRef.current;
 
@@ -43,6 +45,9 @@ export default function ModalHeader({
         style={[styles.closeBtn, isBusy && styles.closeBtnDisabled]}
         onPress={onClose}
         disabled={isBusy}
+        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+        accessibilityRole="button"
+        accessibilityLabel={t("common.close")}
       >
         <Ionicons name="close" size={20} color={color.red} />
       </Pressable>

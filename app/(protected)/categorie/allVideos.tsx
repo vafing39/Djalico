@@ -1,3 +1,4 @@
+import { formatDuration } from "@/utils/duration";
 import { color } from "@/config/color";
 import { VideoCard } from "@/components/VideoCard";
 import VideoModal from "@/components/VideoModal";
@@ -16,7 +17,13 @@ function Header({ count, title }: { count: number; title?: string }) {
   const { t } = useLanguage();
   return (
     <View style={styles.headerWrap}>
-      <Pressable style={styles.backBtn} onPress={() => router.back()}>
+      <Pressable
+        style={styles.backBtn}
+        onPress={() => router.back()}
+        hitSlop={{ top: 3, bottom: 3, left: 3, right: 3 }}
+        accessibilityRole="button"
+        accessibilityLabel={t("common.back")}
+      >
         <Feather name="arrow-left" size={18} color="#fff" />
       </Pressable>
       <View style={styles.header}>
@@ -59,12 +66,13 @@ export default function AllVideos() {
     () =>
       publishedVideos.map((v) => {
         const catTitle = v.category?.title ?? "";
-        const mins = Math.floor(v.duration_seconds / 60);
+        const duration = formatDuration(v.duration_seconds);
         return {
           id: v.id,
           title: v.title,
-          subtitle: v.subtitle ? `${v.subtitle} · ${mins} min` : `${catTitle} · ${mins} min`,
+          subtitle: v.subtitle ? `${v.subtitle} · ${duration}` : `${catTitle} · ${duration}`,
           image: v.image_url ?? "",
+          categorie: catTitle,
           tag: t(`common.level.${v.tag_type}`),
           tagType: v.tag_type,
           progress: videoProgress[v.id]?.pct ?? 0,

@@ -19,6 +19,9 @@ function parseEnvFile(filePath) {
 }
 
 export default defineConfig({
+  resolve: {
+    alias: { '@': resolve(process.cwd()) },
+  },
   test: {
     environment: 'node',
     env: parseEnvFile(resolve(process.cwd(), '.env')),

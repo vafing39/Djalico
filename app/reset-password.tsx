@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
@@ -15,7 +16,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -54,16 +55,24 @@ export default function ResetPasswordScreen() {
     defaultValues: { otp: "" },
   });
 
-  const onSubmit = handleSubmit(async (data) => {
-    if (!email) return;
-    setSubmitError(null);
-    try {
-      await verifyPasswordResetOtp({ email, token: data.otp });
-      router.replace("/new-password");
-    } catch (err: any) {
-      setSubmitError(err?.message ?? null);
-    }
-  });
+  const onSubmit = handleSubmit(
+    async (data) => {
+      if (!email) return;
+      setSubmitError(null);
+      try {
+        await verifyPasswordResetOtp({ email, token: data.otp });
+        router.replace("/new-password");
+      } catch (err: any) {
+        setSubmitError(err?.message ?? null);
+      }
+    },
+    (formErrors) => {
+      const firstError = Object.values(formErrors)[0];
+      if (firstError?.message) {
+        AccessibilityInfo.announceForAccessibility(firstError.message as string);
+      }
+    },
+  );
 
   function handleResend() {
     if (!email) return;
@@ -75,7 +84,7 @@ export default function ResetPasswordScreen() {
       colors={["#060F1A", color.deepBlue]}
       style={styles.gradient}
     >
-      <SafeAreaView style={styles.safe}>
+      <SafeScreen style={styles.safe}>
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -203,7 +212,7 @@ export default function ResetPasswordScreen() {
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </LinearGradient>
   );
 }

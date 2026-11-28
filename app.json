@@ -15,12 +15,9 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#02B6ED"
       },
       "edgeToEdgeEnabled": true,
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
-      ],
       "package": "com.vafing_black.djalico"
     },
     "web": {
@@ -34,7 +31,23 @@
         "expo-image-picker",
         {
           "photosPermission": "L'application a besoin d'accéder à vos photos pour importer des vidéos et des images.",
-          "microphonePermission": "L'application a besoin d'accéder au microphone pour importer des vidéos avec du son."
+          "microphonePermission": "L'application a besoin d'accéder au microphone pour importer des vidéos avec du son.",
+          "colors": {
+            "cropToolbarColor": "#000000",
+            "cropToolbarIconColor": "#FFFFFF",
+            "cropToolbarActionTextColor": "#FFFFFF",
+            "cropBackButtonIconColor": "#FFFFFF",
+            "cropBackgroundColor": "#000000"
+          },
+          "dark": {
+            "colors": {
+              "cropToolbarColor": "#000000",
+              "cropToolbarIconColor": "#FFFFFF",
+              "cropToolbarActionTextColor": "#FFFFFF",
+              "cropBackButtonIconColor": "#FFFFFF",
+              "cropBackgroundColor": "#000000"
+            }
+          }
         }
       ],
       [
@@ -43,7 +56,7 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#103149"
         }
       ],
       [
@@ -51,20 +64,6 @@
         {
           "supportsBackgroundPlayback": true,
           "supportsPictureInPicture": true
-        }
-      ],
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "The app accesses your photos to let you share them with your friends.",
-          "colors": {
-            "cropToolbarColor": "#000000"
-          },
-          "dark": {
-            "colors": {
-              "cropToolbarColor": "#000000"
-            }
-          }
         }
       ],
       "expo-font",

@@ -6,11 +6,12 @@ import type { AuditEntry } from "@/types";
 export type { AuditEntry };
 
 export function useAuditLog() {
-  const { session } = useAuth();
+  const { session, isAdmin } = useAuth();
 
   return useQuery({
     queryKey: ["audit_log"],
-    enabled: !!session?.user?.id,
+    // audit_log RLS is admin-only — professors would just get an empty list.
+    enabled: !!session?.user?.id && isAdmin,
     queryFn: async () => {
       const [logsResult, usersResult] = await Promise.all([
         supabase

@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
@@ -15,7 +16,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -35,6 +36,9 @@ function makeRegisterSchema(t: (key: string) => string) {
         .min(1, t("register.passwordRequired"))
         .refine(isStrongPassword, t("password.rule")),
       confirmPassword: z.string().min(1, t("register.passwordRequired")),
+      acceptCgu: z.boolean().refine((v) => v === true, {
+        message: t("register.cguRequired"),
+      }),
     })
     .refine((data) => data.password === data.confirmPassword, {
       message: t("register.passwordMismatch"),
@@ -45,13 +49,7 @@ function makeRegisterSchema(t: (key: string) => string) {
 type RegisterFields = z.infer<ReturnType<typeof makeRegisterSchema>>;
 
 export default function RegisterScreen() {
-  const {
-    register,
-    registerPending,
-    registerError,
-    registerRequiresConfirmation,
-    resetRegister,
-  } = useAuth();
+  const { register, registerPending, registerError } = useAuth();
   const { t } = useLanguage();
   const registerSchema = useMemo(() => makeRegisterSchema(t), [t]);
 
@@ -63,29 +61,38 @@ export default function RegisterScreen() {
     formState: { errors },
   } = useForm<RegisterFields>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+      acceptCgu: false,
+    },
     mode: "onChange",
   });
 
-  const onSubmit = handleSubmit((data) => register(data));
-
-  // La mutation vit dans AuthProvider (au-dessus du Stack) : sans ce reset,
-  // revenir sur cet écran après une inscription réussie réaffiche l'état de succès.
-  useEffect(() => {
-    return () => resetRegister();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const onSubmit = handleSubmit(
+    (data) => register(data),
+    (formErrors) => {
+      const firstError = Object.values(formErrors)[0];
+      if (firstError?.message) {
+        AccessibilityInfo.announceForAccessibility(firstError.message as string);
+      }
+    },
+  );
 
   return (
     <LinearGradient
       colors={["#060F1A", color.deepBlue]}
       style={styles.gradient}
     >
-      <SafeAreaView style={styles.safe}>
+      <SafeScreen style={styles.safe}>
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
           style={styles.backBtn}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
         >
           <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
         </Pressable>
@@ -100,31 +107,9 @@ export default function RegisterScreen() {
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.card}>
-              {registerRequiresConfirmation ? (
-                <View style={styles.successWrap}>
-                  <Ionicons
-                    name="mail-open-outline"
-                    size={48}
-                    color={color.yellowDark}
-                  />
-                  <Text style={styles.cardTitle}>
-                    {t("register.confirmationTitle")}
-                  </Text>
-                  <Text style={styles.subtitle}>
-                    {t("register.confirmationBody")}
-                  </Text>
-                  <Link href="/login" asChild>
-                    <Pressable style={styles.linkBtn}>
-                      <Text style={styles.linkText}>
-                        {t("register.backToLogin")}
-                      </Text>
-                    </Pressable>
-                  </Link>
-                </View>
-              ) : (
-                <>
-                  <Text style={styles.cardTitle}>{t("register.title")}</Text>
-                  <Text style={styles.subtitle}>{t("register.subtitle")}</Text>
+              <>
+                <Text style={styles.cardTitle}>{t("register.title")}</Text>
+                <Text style={styles.subtitle}>{t("register.subtitle")}</Text>
 
                   {registerError && (
                     <View style={styles.serverError}>
@@ -249,8 +234,10 @@ export default function RegisterScreen() {
                       />
                       <Pressable
                         onPress={() => setShowPassword((v) => !v)}
-                        hitSlop={8}
+                        hitSlop={{ top: 12, bottom: 12, left: 8, right: 12 }}
                         style={styles.eyeBtn}
+                        accessibilityRole="button"
+                        accessibilityLabel={t(showPassword ? "password.hide" : "password.show")}
                       >
                         <Ionicons
                           name={showPassword ? "eye-off-outline" : "eye-outline"}
@@ -307,6 +294,54 @@ export default function RegisterScreen() {
                     )}
                   </View>
 
+                  <View style={styles.field}>
+                    <Controller
+                      control={control}
+                      name="acceptCgu"
+                      render={({ field: { value, onChange } }) => (
+                        <Pressable
+                          style={styles.cguRow}
+                          onPress={() => onChange(!value)}
+                          hitSlop={4}
+                        >
+                          <View
+                            style={[
+                              styles.checkbox,
+                              value && styles.checkboxChecked,
+                            ]}
+                          >
+                            {value && (
+                              <Ionicons
+                                name="checkmark"
+                                size={14}
+                                color="#FFFFFF"
+                              />
+                            )}
+                          </View>
+                          <Text style={styles.cguText}>
+                            {t("register.cguPrefix")}
+                            <Text
+                              style={styles.cguLink}
+                              onPress={() =>
+                                router.push({
+                                  pathname: "/legal",
+                                  params: { type: "cgu" },
+                                })
+                              }
+                            >
+                              {t("register.cguLink")}
+                            </Text>
+                          </Text>
+                        </Pressable>
+                      )}
+                    />
+                    {errors.acceptCgu && (
+                      <Text style={styles.fieldError}>
+                        {errors.acceptCgu.message}
+                      </Text>
+                    )}
+                  </View>
+
                   <Pressable
                     style={({ pressed }) => [
                       styles.btn,
@@ -344,11 +379,10 @@ export default function RegisterScreen() {
                     </Link>
                   </View>
                 </>
-              )}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </LinearGradient>
   );
 }
@@ -400,8 +434,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     textAlign: "center",
   },
-
-  successWrap: { alignItems: "center", gap: 12 },
 
   serverError: {
     flexDirection: "row",
@@ -459,6 +491,32 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: color.softGray,
     marginLeft: 2,
+  },
+
+  cguRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: "#D1D9E0",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 1,
+  },
+  checkboxChecked: {
+    backgroundColor: color.deepBlue,
+    borderColor: color.deepBlue,
+  },
+  cguText: {
+    flex: 1,
+    fontSize: 13,
+    color: color.softGray,
+    lineHeight: 19,
+  },
+  cguLink: {
+    color: color.deepBlue,
+    fontWeight: "700",
   },
 
   btn: {

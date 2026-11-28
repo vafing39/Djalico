@@ -34,9 +34,9 @@ describe("Utilisateurs", () => {
   });
 
   afterAll(async () => {
-    // Restore the admin user's original values
+    // Restore the test user's original name (role/level are never changed)
     if (adminId && originalData) {
-      await supabase.from("users").update(originalData).eq("id", adminId);
+      await supabase.from("users").update({ name: originalData.name }).eq("id", adminId);
     }
     await supabase.auth.signOut();
   });
@@ -58,15 +58,19 @@ describe("Utilisateurs", () => {
     expect(data.name).toBe("[TEST] nom modifié");
   });
 
-  it("updates role", async () => {
-    const newRole = originalData.role === "admin" ? "professeur" : "admin";
+  // The prevent_privileged_self_update trigger only lets an admin change role/level.
+  // The test account is not an admin, so these changes must be refused and leave
+  // the account untouched. (Never change the account's own role here: as an admin
+  // it would demote itself and could not restore its role afterwards.)
+  it("cannot change own role", async () => {
+    const newRole = originalData.role === "professeur" ? "eleve" : "professeur";
 
     const { error } = await supabase
       .from("users")
       .update({ role: newRole })
       .eq("id", adminId);
 
-    expect(error).toBeNull();
+    expect(error?.message).toBe("Only an admin can change role.");
 
     const { data } = await supabase
       .from("users")
@@ -74,10 +78,10 @@ describe("Utilisateurs", () => {
       .eq("id", adminId)
       .single();
 
-    expect(data.role).toBe(newRole);
+    expect(data.role).toBe(originalData.role);
   });
 
-  it("updates level", async () => {
+  it("cannot change own level", async () => {
     const newLevel = originalData.level === "beginner" ? "intermediate" : "beginner";
 
     const { error } = await supabase
@@ -85,7 +89,7 @@ describe("Utilisateurs", () => {
       .update({ level: newLevel })
       .eq("id", adminId);
 
-    expect(error).toBeNull();
+    expect(error?.message).toBe("Only an admin can change level.");
 
     const { data } = await supabase
       .from("users")
@@ -93,6 +97,6 @@ describe("Utilisateurs", () => {
       .eq("id", adminId)
       .single();
 
-    expect(data.level).toBe(newLevel);
+    expect(data.level).toBe(originalData.level);
   });
 });

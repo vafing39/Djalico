@@ -1,3 +1,4 @@
+import CategoryIcon from "@/components/CategoryIcon";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useLanguage } from "@/hooks/useLanguage";
 import { color } from "@/config/color";
@@ -57,7 +58,7 @@ export default function InstrumentStep({
                   style={[s.chip, selected && s.chipSelected]}
                   onPress={() => toggle(cat.id)}
                 >
-                  <Text style={s.chipEmoji}>{cat.emoji}</Text>
+                  <CategoryIcon title={cat.title} size={20} />
                   <Text style={s.chipText}>{cat.title}</Text>
                 </Pressable>
               );

@@ -1,3 +1,5 @@
+import CategoryIcon from "@/components/CategoryIcon";
+import BottomSpacer from "@/components/BottomSpacer";
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -8,7 +10,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useVideos } from "@/hooks/useVideos";
 import type { Video } from "@/types";
 import AdminHeader from "@/components/AdminHeader";
@@ -17,6 +19,7 @@ import AdminListCard from "@/components/AdminListCard";
 import ModalView from "./modal";
 import { color } from "@/config/adminTheme";
 import { useLanguage } from "@/hooks/useLanguage";
+import { matchesSearch } from "@/utils/search";
 
 const LEVELS = [
   { key: "all", labelKey: "common.all" },
@@ -66,7 +69,7 @@ export default function GestionVideo() {
 
   const categories = useMemo(() => {
     const seen = new Set<string>();
-    const list: { id: string; title: string; emoji: string }[] = [];
+    const list: { id: string; title: string }[] = [];
     for (const v of videos) {
       if (v.category && !seen.has(v.category.id)) {
         seen.add(v.category.id);
@@ -79,7 +82,7 @@ export default function GestionVideo() {
   const filteredVideos = useMemo(() => {
     const q = search.trim().toLowerCase();
     return videos.filter((v) => {
-      if (q && !v.title.toLowerCase().includes(q)) return false;
+      if (!matchesSearch(q, v.title)) return false;
       if (activeLevel !== "all" && v.tag_type !== activeLevel) return false;
       if (activeCategoryId !== "all" && v.category?.id !== activeCategoryId)
         return false;
@@ -88,7 +91,7 @@ export default function GestionVideo() {
   }, [videos, search, activeLevel, activeCategoryId]);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <AdminHeader
         title={t("admin.videos.title")}
         count={videos.length}
@@ -162,13 +165,18 @@ export default function GestionVideo() {
                 ]}
                 onPress={() => setActiveCategoryId(cat.id)}
               >
+                <CategoryIcon
+                  title={cat.title}
+                  size={18}
+                  color={activeCategoryId === cat.id ? color.white : undefined}
+                />
                 <Text
                   style={[
                     styles.filterText,
                     activeCategoryId === cat.id && styles.filterTextActive,
                   ]}
                 >
-                  {cat.emoji} {cat.title}
+                  {cat.title}
                 </Text>
               </Pressable>
             ))}
@@ -201,14 +209,12 @@ export default function GestionVideo() {
                 <AdminListCard
                   key={item.id}
                   imageUrl={item.image_url}
-                  thumbnailWidth={80}
-                  thumbnailHeight={52}
                   title={item.title}
                   tagType={item.tag_type}
                   subtitle={item.subtitle}
                   durationBadge={duration}
                   metaIcon="videocam-outline"
-                  metaText={`${item.category ? `${item.category.emoji} ${item.category.title}` : t("admin.settings.entity.video")} · ${duration}`}
+                  metaText={`${item.category ? item.category.title : t("admin.settings.entity.video")} · ${duration}`}
                   published={item.published}
                   showBorder={i < filteredVideos.length - 1}
                   onPlay={() => setPlayingVideo(item)}
@@ -220,7 +226,7 @@ export default function GestionVideo() {
           </View>
         )}
 
-        <View style={{ height: 100 }} />
+        <BottomSpacer />
       </ScrollView>
 
       <ModalView
@@ -234,7 +240,7 @@ export default function GestionVideo() {
         title={playingVideo?.title}
         onClose={() => setPlayingVideo(null)}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 
@@ -243,6 +249,9 @@ const styles = StyleSheet.create({
   scrollContent: { paddingTop: 8, paddingBottom: 20 },
   filtersRow: { paddingHorizontal: 20, paddingVertical: 10, gap: 8 },
   filterChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,

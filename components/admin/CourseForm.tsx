@@ -3,10 +3,10 @@ import { StyleSheet, Switch, Text, View } from "react-native";
 import { supabase } from "@/utils/supabase";
 import { useLanguage } from "@/hooks/useLanguage";
 import { color } from "@/config/adminTheme";
+import { formatDuration } from "@/utils/duration";
 import type { Category, TagType } from "@/types";
 import CategoryLevelPickers from "./CategoryLevelPickers";
 import CoverImagePicker from "./CoverImagePicker";
-import DurationField from "./DurationField";
 import FormField from "./FormField";
 import InstructorPicker from "./InstructorPicker";
 
@@ -19,10 +19,7 @@ type Props = {
   setCategoryId: (v: string) => void;
   level: TagType;
   setLevel: (v: TagType) => void;
-  durationHours: string;
-  setDurationHours: (v: string) => void;
-  durationMin: string;
-  setDurationMin: (v: string) => void;
+  totalDurationSeconds: number;
   coverImage: string | null;
   setCoverImage: (v: string | null) => void;
   published: boolean;
@@ -34,8 +31,7 @@ export default function CourseForm({
   instructorId, setInstructorId,
   categoryId, setCategoryId,
   level, setLevel,
-  durationHours, setDurationHours,
-  durationMin, setDurationMin,
+  totalDurationSeconds,
   coverImage, setCoverImage,
   published, setPublished,
 }: Props) {
@@ -43,7 +39,7 @@ export default function CourseForm({
   const { data: categories = [] } = useQuery<Category[]>({
     queryKey: ["categories"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("categories").select("id, title, emoji").order("title");
+      const { data, error } = await supabase.from("categories").select("id, title").order("title");
       if (error) throw error;
       return data;
     },
@@ -69,12 +65,11 @@ export default function CourseForm({
 
       <InstructorPicker instructorId={instructorId} setInstructorId={setInstructorId} />
 
-      <DurationField
-        fields={[
-          { value: durationHours, onChange: setDurationHours, unit: "h" },
-          { value: durationMin, onChange: setDurationMin, unit: "min" },
-        ]}
-      />
+      <View style={styles.field}>
+        <Text style={styles.label}>{t("admin.form.durationTotal")}</Text>
+        <Text style={styles.durationValue}>{formatDuration(totalDurationSeconds)}</Text>
+        <Text style={styles.fieldHint}>{t("admin.form.durationAuto")}</Text>
+      </View>
 
       <CoverImagePicker coverImage={coverImage} setCoverImage={setCoverImage} />
 
@@ -95,4 +90,7 @@ const styles = StyleSheet.create({
   form: { gap: 16 },
   publishRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   label: { fontSize: 13, fontWeight: "700", color: color.textPrimary },
+  field: { gap: 7 },
+  durationValue: { fontSize: 15, fontWeight: "700", color: color.textPrimary },
+  fieldHint: { fontSize: 12, color: color.textMuted },
 });

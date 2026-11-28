@@ -1,9 +1,10 @@
+import { homeRouteFor } from "@/contexts/authContext";
 import { useAuth } from "@/hooks/useAuth";
 import { Redirect } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 
 export default function ProtectedIndex() {
-  const { isAdmin, isLoading } = useAuth();
+  const { profile, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -13,9 +14,5 @@ export default function ProtectedIndex() {
     );
   }
 
-  return (
-    <Redirect
-      href={isAdmin ? "/(protected)/(admin)/home" : "/(protected)/(tabs)"}
-    />
-  );
+  return <Redirect href={homeRouteFor(profile?.role)} />;
 }

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
@@ -15,7 +16,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -53,7 +54,15 @@ export default function ForgotPasswordScreen() {
     defaultValues: { email: "" },
   });
 
-  const onSubmit = handleSubmit((data) => requestPasswordReset(data.email));
+  const onSubmit = handleSubmit(
+    (data) => requestPasswordReset(data.email),
+    (formErrors) => {
+      const firstError = Object.values(formErrors)[0];
+      if (firstError?.message) {
+        AccessibilityInfo.announceForAccessibility(firstError.message as string);
+      }
+    },
+  );
 
   // La mutation vit dans AuthProvider (au-dessus du Stack) : sans ce reset,
   // revenir sur cet écran après un envoi réussi réaffiche l'état de succès.
@@ -67,11 +76,13 @@ export default function ForgotPasswordScreen() {
       colors={["#060F1A", color.deepBlue]}
       style={styles.gradient}
     >
-      <SafeAreaView style={styles.safe}>
+      <SafeScreen style={styles.safe}>
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
           style={styles.backBtn}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
         >
           <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
         </Pressable>
@@ -186,7 +197,7 @@ export default function ForgotPasswordScreen() {
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </LinearGradient>
   );
 }

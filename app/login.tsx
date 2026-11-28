@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Image,
   KeyboardAvoidingView,
@@ -16,7 +17,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -296,7 +297,15 @@ export default function LoginScreen() {
     defaultValues: { email: "", password: "" },
   });
 
-  const onSubmit = handleSubmit((data) => login(data));
+  const onSubmit = handleSubmit(
+    (data) => login(data),
+    (formErrors) => {
+      const firstError = Object.values(formErrors)[0];
+      if (firstError?.message) {
+        AccessibilityInfo.announceForAccessibility(firstError.message as string);
+      }
+    },
+  );
 
   return (
     <LinearGradient
@@ -329,7 +338,7 @@ export default function LoginScreen() {
         ))}
       </View>
 
-      <SafeAreaView style={styles.safe}>
+      <SafeScreen style={styles.safe}>
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -345,6 +354,8 @@ export default function LoginScreen() {
                 <Image
                   source={require("@/assets/images/icon.png")}
                   style={styles.logo}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
                 />
               </View>
               <Text style={styles.appName}>Djalico</Text>
@@ -450,8 +461,10 @@ export default function LoginScreen() {
                   />
                   <Pressable
                     onPress={() => setShowPassword((v) => !v)}
-                    hitSlop={8}
+                    hitSlop={{ top: 12, bottom: 12, left: 8, right: 12 }}
                     style={styles.eyeBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel={t(showPassword ? "password.hide" : "password.show")}
                   >
                     <Ionicons
                       name={showPassword ? "eye-off-outline" : "eye-outline"}
@@ -516,7 +529,7 @@ export default function LoginScreen() {
             <Text style={styles.footer}>{t("login.footer")}</Text>
           </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </LinearGradient>
   );
 }

@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useUsers } from "@/hooks/useUsers";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { User } from "@/types";
@@ -16,6 +16,7 @@ import AdminHeader from "@/components/AdminHeader";
 import UserCard from "@/components/UserCard";
 import UserEditModal from "@/components/UserEditModal";
 import { color } from "@/config/adminTheme";
+import { matchesSearch } from "@/utils/search";
 
 export default function GestionUser() {
   const { users, isLoading, error, deleteUser } = useUsers();
@@ -34,11 +35,7 @@ export default function GestionUser() {
     () =>
       users
         .filter((u) => !pendingOnly || u.status === "pending_review")
-        .filter(
-          (u) =>
-            u.name.toLowerCase().includes(search.toLowerCase()) ||
-            u.email.toLowerCase().includes(search.toLowerCase()),
-        ),
+        .filter((u) => matchesSearch(search, u.name, u.email)),
     [users, search, pendingOnly],
   );
 
@@ -65,7 +62,7 @@ export default function GestionUser() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <AdminHeader
         title={t("admin.users.title")}
         count={users.length}
@@ -141,7 +138,7 @@ export default function GestionUser() {
         visible={creating}
         onClose={() => setCreating(false)}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 
@@ -173,7 +170,7 @@ const styles = StyleSheet.create({
   filterChipTextActive: {
     color: color.white,
   },
-  listContent: { paddingTop: 16, paddingBottom: 120 },
+  listContent: { paddingTop: 16, paddingBottom: 20 },
   listWrap: { marginHorizontal: 20, gap: 12 },
   errorText: {
     textAlign: "center",

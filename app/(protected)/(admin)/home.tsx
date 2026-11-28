@@ -1,9 +1,16 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import React, { useMemo } from "react";
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { PieChart } from "react-native-gifted-charts";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/hooks/useAuth";
 import { useUsers } from "@/hooks/useUsers";
@@ -14,11 +21,10 @@ import { useLessons } from "@/hooks/useLessons";
 import { useLanguage } from "@/hooks/useLanguage";
 import { color } from "@/config/adminTheme";
 
-
 function generateThemeColors(count: number): string[] {
   if (count === 1) return ["#F6C04F"];
-  const start = { r: 246, g: 192, b: 79 };  // #F6C04F — brand yellow
-  const end   = { r: 16,  g: 49,  b: 73  };  // #103149 — brand navy
+  const start = { r: 246, g: 192, b: 79 }; // #F6C04F — brand yellow
+  const end = { r: 16, g: 49, b: 73 }; // #103149 — brand navy
   return Array.from({ length: count }, (_, i) => {
     const t = i / (count - 1);
     const r = Math.round(start.r + t * (end.r - start.r));
@@ -49,13 +55,6 @@ type ActivityEvent = {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function getGreeting(t: (key: string) => string) {
-  const h = new Date().getHours();
-  if (h < 12) return t("admin.home.greeting.morning");
-  if (h < 18) return t("admin.home.greeting.afternoon");
-  return t("admin.home.greeting.evening");
-}
-
 function getFormattedDate(language: string) {
   return new Date().toLocaleDateString(language === "en" ? "en-US" : "fr-FR", {
     weekday: "long",
@@ -64,7 +63,10 @@ function getFormattedDate(language: string) {
   });
 }
 
-function relativeTime(dateStr: string, t: (key: string, params?: Record<string, string | number>) => string) {
+function relativeTime(
+  dateStr: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+) {
   const diff = Date.now() - new Date(dateStr).getTime();
   const h = Math.floor(diff / 3_600_000);
   const d = Math.floor(diff / 86_400_000);
@@ -131,7 +133,12 @@ export default function Home() {
   const { courses, isLoading: coursesLoading } = useCourses();
   const { lessons, isLoading: lessonsLoading } = useLessons();
 
-  const isKpiLoading = usersLoading || videosLoading || parcoursLoading || coursesLoading || lessonsLoading;
+  const isKpiLoading =
+    usersLoading ||
+    videosLoading ||
+    parcoursLoading ||
+    coursesLoading ||
+    lessonsLoading;
   const isPieLoading = videosLoading;
   const isActivityLoading = usersLoading || videosLoading;
 
@@ -198,8 +205,7 @@ export default function Home() {
       if (!v.category) return;
       countMap.set(v.category.title, (countMap.get(v.category.title) ?? 0) + 1);
     });
-    const entries = Array.from(countMap.entries())
-      .sort((a, b) => b[1] - a[1]);
+    const entries = Array.from(countMap.entries()).sort((a, b) => b[1] - a[1]);
     const colors = generateThemeColors(entries.length);
     const total = entries.reduce((s, [, c]) => s + c, 0);
     const pieData = entries.map(([text, count], i) => ({
@@ -241,18 +247,22 @@ export default function Home() {
     // requires re-sorting by actual timestamp to stay chronological.
     return items
       .sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       )
       .slice(0, 4)
-      .map(({ createdAt, ...item }) => ({ ...item, time: relativeTime(createdAt, t) }));
+      .map(({ createdAt, ...item }) => ({
+        ...item,
+        time: relativeTime(createdAt, t),
+      }));
   }, [users, videos, t]);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar style="light" />
+    <SafeScreen style={styles.container} edges={["top", "right", "left"]}>
+      <StatusBar style="dark" />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ paddingBottom: 20 }}
       >
         {/* ── Header ── */}
         <LinearGradient
@@ -263,13 +273,20 @@ export default function Home() {
         >
           <View style={styles.headerTop}>
             <View style={styles.datePill}>
-              <Ionicons name="calendar-outline" size={12} color={color.yellow} />
-              <Text style={styles.datePillText}>{getFormattedDate(language)}</Text>
+              <Ionicons
+                name="calendar-outline"
+                size={12}
+                color={color.yellow}
+              />
+              <Text style={styles.datePillText}>
+                {getFormattedDate(language)}
+              </Text>
             </View>
             {profile?.avatar_url ? (
               <Image
                 source={{ uri: profile.avatar_url }}
                 style={styles.avatar}
+                accessibilityLabel={profile?.name ?? undefined}
               />
             ) : (
               <View style={[styles.avatar, styles.avatarPlaceholder]}>
@@ -280,11 +297,7 @@ export default function Home() {
             )}
           </View>
 
-          <Text style={styles.greeting}>{getGreeting(t)},</Text>
-          <Text style={styles.name}>{profile?.name ?? "—"} 👋</Text>
-          <Text style={styles.subtitle}>
-            {t("admin.home.summary")}
-          </Text>
+          <Text style={styles.subtitle}>{t("admin.home.summary")}</Text>
 
           <View style={styles.summaryStrip}>
             {kpis.map((k, i) => (
@@ -304,7 +317,9 @@ export default function Home() {
 
         {/* ── KPI Cards ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>{t("admin.home.sectionOverview")}</Text>
+          <Text style={styles.sectionTitle}>
+            {t("admin.home.sectionOverview")}
+          </Text>
         </View>
         {isKpiLoading ? (
           <View style={styles.loadingRow}>
@@ -324,11 +339,17 @@ export default function Home() {
 
         {/* ── Popularity ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>{t("admin.home.sectionPopularity")}</Text>
+          <Text style={styles.sectionTitle}>
+            {t("admin.home.sectionPopularity")}
+          </Text>
         </View>
         <View style={[styles.sectionCard, styles.elevated]}>
           {isPieLoading ? (
-            <ActivityIndicator size="small" color={color.navy} style={{ paddingVertical: 24 }} />
+            <ActivityIndicator
+              size="small"
+              color={color.navy}
+              style={{ paddingVertical: 24 }}
+            />
           ) : pieData.length > 0 ? (
             <View style={{ flexDirection: "row", alignItems: "center" }}>
               <PieChart
@@ -369,11 +390,17 @@ export default function Home() {
 
         {/* ── Activity ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>{t("admin.home.sectionActivity")}</Text>
+          <Text style={styles.sectionTitle}>
+            {t("admin.home.sectionActivity")}
+          </Text>
         </View>
         <View style={[styles.sectionCard, styles.elevated]}>
           {isActivityLoading ? (
-            <ActivityIndicator size="small" color={color.navy} style={{ paddingVertical: 24 }} />
+            <ActivityIndicator
+              size="small"
+              color={color.navy}
+              style={{ paddingVertical: 24 }}
+            />
           ) : (
             recentActivity.map((item, i) => (
               <View key={item.id}>
@@ -387,7 +414,7 @@ export default function Home() {
         </View>
       </ScrollView>
       <View style={{ height: 40 }} />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 
@@ -437,14 +464,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   avatarInitial: { fontSize: 18, fontWeight: "800", color: color.yellow },
-  greeting: { fontSize: 16, color: "rgba(255,255,255,0.6)", fontWeight: "500" },
-  name: {
-    fontSize: 30,
-    fontWeight: "800",
-    color: color.white,
-    letterSpacing: -0.5,
-    marginTop: 2,
-  },
   subtitle: {
     fontSize: 13,
     color: "rgba(255,255,255,0.5)",
@@ -538,7 +557,12 @@ const styles = StyleSheet.create({
     marginRight: 12,
     flexShrink: 0,
   },
-  activityText: { flex: 1, fontSize: 13, color: color.textPrimary, lineHeight: 18 },
+  activityText: {
+    flex: 1,
+    fontSize: 13,
+    color: color.textPrimary,
+    lineHeight: 18,
+  },
   activityTime: { fontSize: 11, color: color.textMuted, marginLeft: 8 },
   separator: { height: 1, backgroundColor: color.border, opacity: 0.6 },
 });

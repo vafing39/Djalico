@@ -1,3 +1,4 @@
+import BottomSpacer from "@/components/BottomSpacer";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
@@ -5,6 +6,7 @@ import { useRouter } from "expo-router";
 import React from "react";
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -12,7 +14,8 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -47,7 +50,6 @@ type SettingItemProps = {
   sublabel?: string;
   onPress?: () => void;
   loading?: boolean;
-  destructive?: boolean;
   isLast?: boolean;
 };
 
@@ -59,7 +61,6 @@ function SettingItem({
   sublabel,
   onPress,
   loading,
-  destructive,
   isLast,
 }: SettingItemProps) {
   return (
@@ -72,29 +73,15 @@ function SettingItem({
         <Ionicons name={icon as any} size={18} color={iconColor} />
       </View>
       <View style={styles.settingContent}>
-        <Text
-          style={[
-            styles.settingLabel,
-            destructive && styles.settingLabelDestructive,
-          ]}
-        >
-          {label}
-        </Text>
+        <Text style={styles.settingLabel}>{label}</Text>
         {sublabel ? (
           <Text style={styles.settingSublabel}>{sublabel}</Text>
         ) : null}
       </View>
       {loading ? (
-        <ActivityIndicator
-          size="small"
-          color={destructive ? C.red : C.textMuted}
-        />
+        <ActivityIndicator size="small" color={C.textMuted} />
       ) : (
-        <Ionicons
-          name="chevron-forward"
-          size={16}
-          color={destructive ? C.red : C.textMuted}
-        />
+        <Ionicons name="chevron-forward" size={16} color={C.textMuted} />
       )}
     </Pressable>
   );
@@ -127,12 +114,33 @@ export default function ProfileScreen() {
     profile,
     logOut,
     logoutPending,
+    deleteAccount,
+    deleteAccountPending,
   } = useAuth();
 
   const currentLang = LANGUAGES.find((l) => l.code === language) ?? LANGUAGES[0];
 
+  function confirmDeleteAccount() {
+    Alert.alert(
+      t("settings.deleteAccountConfirmTitle"),
+      t("settings.deleteAccountConfirmBody"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("settings.deleteAccountConfirmButton"),
+          style: "destructive",
+          onPress: () => {
+            deleteAccount().catch((err: Error) =>
+              Alert.alert(t("common.error"), err.message),
+            );
+          },
+        },
+      ],
+    );
+  }
+
   return (
-    <SafeAreaView style={styles.container} edges={["left", "right", "bottom"]}>
+    <SafeScreen style={styles.container} edges={["left", "right"]}>
       <StatusBar style="light" />
       {/* ── Header ── */}
       <LinearGradient
@@ -209,7 +217,7 @@ export default function ProfileScreen() {
             label={t("settings.mentions")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "mentions" },
               })
             }
@@ -221,7 +229,7 @@ export default function ProfileScreen() {
             label={t("settings.cgu")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "cgu" },
               })
             }
@@ -233,7 +241,7 @@ export default function ProfileScreen() {
             label={t("settings.privacy")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "privacy" },
               })
             }
@@ -245,10 +253,23 @@ export default function ProfileScreen() {
             label={t("settings.cookies")}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/legal",
+                pathname: "/legal",
                 params: { type: "cookies" },
               })
             }
+            isLast
+          />
+        </Section>
+
+        {/* ── Zone sensible ── */}
+        <Section title={t("settings.sectionDangerZone")}>
+          <SettingItem
+            icon="trash-outline"
+            iconBg={C.redLight}
+            iconColor={C.red}
+            label={t("settings.deleteAccount")}
+            onPress={confirmDeleteAccount}
+            loading={deleteAccountPending}
             isLast
           />
         </Section>
@@ -257,19 +278,18 @@ export default function ProfileScreen() {
         <Section title={t("settings.sectionAccount")}>
           <SettingItem
             icon="log-out-outline"
-            iconBg={C.redLight}
-            iconColor={C.red}
+            iconBg="#E9F2FF"
+            iconColor="#1E88E5"
             label={t("settings.logout")}
             onPress={logOut}
             loading={logoutPending}
-            destructive
             isLast
           />
         </Section>
 
-        <View style={{ height: 100 }} />
+        <BottomSpacer />
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 
@@ -365,6 +385,5 @@ const styles = StyleSheet.create({
   },
   settingContent: { flex: 1 },
   settingLabel: { fontSize: 15, fontWeight: "500", color: C.textPrimary },
-  settingLabelDestructive: { color: C.red, fontWeight: "600" },
   settingSublabel: { fontSize: 12, color: C.textMuted, marginTop: 1 },
 });

@@ -1,3 +1,4 @@
+import CoverFallback from "@/components/CoverFallback";
 import { Ionicons } from "@expo/vector-icons";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { color, TAG_STYLES } from "@/config/adminTheme";
@@ -13,8 +14,6 @@ type Props = {
   metaIcon: IoniconsName;
   metaText: string;
   // optional — shown only when provided
-  thumbnailWidth?: number;
-  thumbnailHeight?: number;
   subtitle?: string | null;
   instructor?: string | null;
   durationBadge?: string | null; // overlay label on the thumbnail
@@ -31,8 +30,6 @@ export default function AdminListCard({
   tagType,
   metaIcon,
   metaText,
-  thumbnailWidth = 64,
-  thumbnailHeight = 64,
   subtitle,
   instructor,
   durationBadge,
@@ -48,13 +45,23 @@ export default function AdminListCard({
   const thumbnailInner = (
     <>
       {imageUrl ? (
-        <Image source={{ uri: imageUrl }} style={styles.thumbnail} />
+        <Image
+          source={{ uri: imageUrl }}
+          style={styles.thumbnail}
+          accessibilityLabel={title}
+        />
       ) : (
-        <View style={[styles.thumbnail, styles.thumbnailPlaceholder]} />
+        <CoverFallback size="small" style={styles.thumbnail} />
       )}
       {durationBadge ? (
         <View style={styles.durationBadge}>
-          <Ionicons name="time-outline" size={9} color="#fff" />
+          <Ionicons
+            name="time-outline"
+            size={9}
+            color="#fff"
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
           <Text style={styles.durationText}>{durationBadge}</Text>
         </View>
       ) : null}
@@ -70,23 +77,15 @@ export default function AdminListCard({
     <View style={[styles.card, showBorder && styles.cardBorder]}>
       {onPlay ? (
         <Pressable
-          style={[
-            styles.thumbnailWrap,
-            { width: thumbnailWidth, height: thumbnailHeight },
-          ]}
+          style={styles.thumbnailWrap}
           onPress={onPlay}
+          accessibilityRole="button"
+          accessibilityLabel={`${t("common.play")} ${title}`}
         >
           {thumbnailInner}
         </Pressable>
       ) : (
-        <View
-          style={[
-            styles.thumbnailWrap,
-            { width: thumbnailWidth, height: thumbnailHeight },
-          ]}
-        >
-          {thumbnailInner}
-        </View>
+        <View style={styles.thumbnailWrap}>{thumbnailInner}</View>
       )}
 
       <View style={styles.info}>
@@ -102,7 +101,13 @@ export default function AdminListCard({
         </View>
         {instructor ? (
           <Text style={styles.instructor}>
-            <Ionicons name="person-outline" size={11} color={color.textMuted} />{" "}
+            <Ionicons
+              name="person-outline"
+              size={11}
+              color={color.textMuted}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            />{" "}
             {instructor}
           </Text>
         ) : null}
@@ -112,13 +117,27 @@ export default function AdminListCard({
           </Text>
         ) : null}
         <View style={styles.meta}>
-          <Ionicons name={metaIcon} size={11} color={color.textMuted} />
+          <Ionicons
+            name={metaIcon}
+            size={11}
+            color={color.textMuted}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
           <Text style={styles.metaText}>{metaText}</Text>
           {published === true ? (
-            <View style={[styles.publishedDot, { backgroundColor: color.green }]} />
+            <View
+              style={[styles.publishedDot, { backgroundColor: color.green }]}
+              accessible
+              accessibilityLabel={t("admin.common.published")}
+            />
           ) : published === false ? (
-            <View style={[styles.publishedBadge, { backgroundColor: color.border }]}>
-              <Text style={[styles.publishedBadgeText, { color: color.textMuted }]}>
+            <View
+              style={[styles.publishedBadge, { backgroundColor: color.border }]}
+            >
+              <Text
+                style={[styles.publishedBadgeText, { color: color.textMuted }]}
+              >
                 {t("admin.common.draft")}
               </Text>
             </View>
@@ -130,12 +149,18 @@ export default function AdminListCard({
         <Pressable
           style={[styles.actionBtn, { backgroundColor: "#E9F2FF" }]}
           onPress={onEdit}
+          hitSlop={{ top: 3, bottom: 3, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.edit")}
         >
           <Ionicons name="create-outline" size={16} color="#1E88E5" />
         </Pressable>
         <Pressable
           style={[styles.actionBtn, { backgroundColor: "#FFE7E7" }]}
           onPress={onDelete}
+          hitSlop={{ top: 3, bottom: 3, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.delete")}
         >
           <Ionicons name="trash-outline" size={16} color={color.red} />
         </Pressable>
@@ -145,12 +170,17 @@ export default function AdminListCard({
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: "row", alignItems: "center", padding: 14, gap: 12 },
+  card: { flexDirection: "row", alignItems: "center", padding: 11, gap: 12 },
   cardBorder: { borderBottomWidth: 1, borderBottomColor: color.border },
 
-  thumbnailWrap: { borderRadius: 10, overflow: "hidden", flexShrink: 0 },
+  thumbnailWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 10,
+    overflow: "hidden",
+    flexShrink: 0,
+  },
   thumbnail: { width: "100%", height: "100%", resizeMode: "cover" },
-  thumbnailPlaceholder: { backgroundColor: color.border },
   durationBadge: {
     position: "absolute",
     bottom: 4,

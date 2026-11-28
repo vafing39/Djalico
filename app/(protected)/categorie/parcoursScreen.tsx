@@ -1,3 +1,5 @@
+import CoverFallback from "@/components/CoverFallback";
+import { formatDuration } from "@/utils/duration";
 import { color } from "@/config/color";
 import VideoModal from "@/components/VideoModal";
 import { Feather } from "@expo/vector-icons";
@@ -46,16 +48,6 @@ const TAG_STYLES = {
   intermediate: { bg: "rgba(29,158,117,0.12)",  text: "#0F6E56",  dot: "#1D9E75"        },
   beginner:     { bg: "rgba(181,212,244,0.4)",  text: "#185FA5",  dot: "#3A8FD4"        },
 };
-
-function formatDuration(seconds: number): string {
-  if (!seconds) return "—";
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  if (m < 60) return `${m}min${s > 0 ? ` ${s}s` : ""}`;
-  const h = Math.floor(m / 60);
-  const rem = m % 60;
-  return `${h}h${rem > 0 ? ` ${rem}min` : ""}`;
-}
 
 function toRenderLesson(lesson: Lesson, progress: VideoProgressStore): RenderLesson {
   const pct = progress[lesson.video_id]?.pct ?? 0;
@@ -327,13 +319,19 @@ export default function ParcoursScreen() {
         {/* ── Hero ── */}
         <View style={styles.heroWrap}>
           {heroImage ? (
-            <Image source={{ uri: heroImage }} style={styles.heroImage} />
+            <Image source={{ uri: heroImage }} style={styles.heroImage} accessibilityLabel={heroTitle} />
           ) : (
-            <View style={[styles.heroImage, { backgroundColor: color.deepBlue }]} />
+            <CoverFallback style={styles.heroImage} />
           )}
           <LinearGradient colors={["rgba(14,43,69,0.15)", "rgba(14,43,69,0.78)"]} style={styles.heroGradient} />
 
-          <Pressable style={styles.backBtn} onPress={() => router.back()}>
+          <Pressable
+            style={styles.backBtn}
+            onPress={() => router.back()}
+            hitSlop={{ top: 3, bottom: 3, left: 3, right: 3 }}
+            accessibilityRole="button"
+            accessibilityLabel={t("common.back")}
+          >
             <Feather name="arrow-left" size={18} color="#fff" />
           </Pressable>
 

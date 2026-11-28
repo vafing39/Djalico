@@ -1,3 +1,4 @@
+import CoverFallback from "@/components/CoverFallback";
 import { color } from "@/config/color";
 import { Bookmark } from "lucide-react-native";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -16,7 +17,11 @@ export function VideoCard({
   return (
     <Pressable style={styles.videoCard} onPress={onPress}>
       <View style={styles.videoThumb}>
-        <Image source={{ uri: item.image }} style={styles.videoThumbImg} />
+        {item.image ? (
+          <Image source={{ uri: item.image }} style={styles.videoThumbImg} accessibilityLabel={item.title} />
+        ) : (
+          <CoverFallback size="small" style={StyleSheet.absoluteFill} />
+        )}
         <View style={styles.playBtn}>
           <View style={styles.playTriangle} />
         </View>

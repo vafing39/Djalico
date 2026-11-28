@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-
 import { color } from "@/config/adminTheme";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { Video, LessonDraft } from "@/types";
+import { matchesSearch } from "@/utils/search";
 
 type Props = {
   videos: Video[];
@@ -25,11 +26,7 @@ export default function VideoPickerSection({
   onMoveDown,
 }: Props) {
   const { t } = useLanguage();
-  const filtered = videos.filter(
-    (v) =>
-      videoSearch.trim() === "" ||
-      v.title.toLowerCase().includes(videoSearch.trim().toLowerCase()),
-  );
+  const filtered = videos.filter((v) => matchesSearch(videoSearch, v.title));
 
   return (
     <View style={styles.section}>

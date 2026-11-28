@@ -4,5 +4,6 @@ declare namespace NodeJS {
     EXPO_PUBLIC_SUPABASE_ANON_KEY: string;
     EXPO_PUBLIC_TEST_EMAIL: string;
     EXPO_PUBLIC_TEST_PASSWORD: string;
+    EXPO_PUBLIC_SENTRY_DSN?: string;
   }
 }

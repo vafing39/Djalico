@@ -3,7 +3,7 @@ import { useController, useForm, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet } from "react-native";
 import { z } from "zod";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { useCourses } from "@/hooks/useCourses";
 import { useLessons } from "@/hooks/useLessons";
 import { useVideos } from "@/hooks/useVideos";
@@ -20,9 +20,8 @@ function makeCourseSchema(t: (key: string) => string) {
     instructorId: z.string(),
     categoryId: z.string(),
     level: z.string(),
-    durationHours: z.string(),
-    durationMin: z.string(),
     coverImage: z.string().nullable(),
+    coverImageUrl: z.string(),
     published: z.boolean(),
     lessonDrafts: z.array(z.custom<LessonDraft>()),
     deletedLessonIds: z.array(z.string()),
@@ -38,9 +37,8 @@ function defaultCourseValues(): CourseModalFields {
     instructorId: "",
     categoryId: "",
     level: LEVELS[0].value,
-    durationHours: "0",
-    durationMin: "0",
     coverImage: null,
+    coverImageUrl: "",
     published: false,
     lessonDrafts: [],
     deletedLessonIds: [],
@@ -54,10 +52,16 @@ function CourseFormFields({ control }: { control: Control<CourseModalFields> }) 
   const instructorId = useController({ control, name: "instructorId" });
   const categoryId = useController({ control, name: "categoryId" });
   const level = useController({ control, name: "level" });
-  const durationHours = useController({ control, name: "durationHours" });
-  const durationMin = useController({ control, name: "durationMin" });
   const coverImage = useController({ control, name: "coverImage" });
+  const coverImageUrl = useController({ control, name: "coverImageUrl" });
   const published = useController({ control, name: "published" });
+  const lessonDrafts = useController({ control, name: "lessonDrafts" });
+
+  const totalDurationSeconds = lessonDrafts.field.value.reduce(
+    (sum, d) => sum + d.duration_seconds,
+    0,
+  );
+  const coverPreview = coverImage.field.value ?? (coverImageUrl.field.value || null);
 
   return (
     <CourseForm
@@ -69,11 +73,8 @@ function CourseFormFields({ control }: { control: Control<CourseModalFields> }) 
       setCategoryId={categoryId.field.onChange}
       level={level.field.value as TagType}
       setLevel={level.field.onChange}
-      durationHours={durationHours.field.value}
-      setDurationHours={durationHours.field.onChange}
-      durationMin={durationMin.field.value}
-      setDurationMin={durationMin.field.onChange}
-      coverImage={coverImage.field.value}
+      totalDurationSeconds={totalDurationSeconds}
+      coverImage={coverPreview}
       setCoverImage={coverImage.field.onChange}
       published={published.field.value}
       setPublished={published.field.onChange}
@@ -175,15 +176,13 @@ export default function ModalView({
   useEffect(() => {
     if (!visible) return;
     if (course) {
-      const totalSec = course.total_duration_seconds;
       reset({
         title: course.title,
         instructorId: course.instructor?.id ?? "",
         categoryId: course.category?.id ?? "",
         level: course.tag_type,
-        durationHours: String(Math.floor(totalSec / 3600)),
-        durationMin: String(Math.floor((totalSec % 3600) / 60)),
         coverImage: null,
+        coverImageUrl: course.image_url ?? "",
         published: course.published,
         lessonDrafts: allLessons
           .filter((l) => l.course_id === course.id)
@@ -201,8 +200,10 @@ export default function ModalView({
 
   const handleSubmit = handleFormSubmit(
     async (data) => {
-      const totalDurationSeconds =
-        (parseInt(data.durationHours) || 0) * 3600 + (parseInt(data.durationMin) || 0) * 60;
+      const totalDurationSeconds = data.lessonDrafts.reduce(
+        (sum, d) => sum + d.duration_seconds,
+        0,
+      );
 
       try {
         const savedCourse = await saveCourse({
@@ -238,7 +239,7 @@ export default function ModalView({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="formSheet" statusBarTranslucent onRequestClose={handleClose}>
-      <SafeAreaView style={styles.container}>
+      <SafeScreen style={styles.container}>
         <ModalHeader
           title={isEdit ? t("admin.modals.course.editTitle") : t("admin.modals.course.addTitle")}
           subtitle={isEdit ? course!.title : t("admin.modals.course.newSubtitle")}
@@ -263,7 +264,7 @@ export default function ModalView({
           <VideoPickerFields control={control} videos={videos} />
         </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </Modal>
   );
 }

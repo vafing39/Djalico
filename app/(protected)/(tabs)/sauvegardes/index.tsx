@@ -1,3 +1,5 @@
+import { formatDuration } from "@/utils/duration";
+import BottomSpacer from "@/components/BottomSpacer";
 import { color } from "@/config/color";
 import { VideoCard } from "@/components/VideoCard";
 import VideoModal from "@/components/VideoModal";
@@ -7,7 +9,7 @@ import { useSaved } from "@/hooks/useSaved";
 import { Feather } from "@expo/vector-icons";
 import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 
 // ─── Header ───────────────────────────────────────────────────────────────────
 
@@ -56,12 +58,13 @@ export default function Favoris() {
         .filter((v) => isVideoSaved(v.id))
         .map((v) => {
           const catTitle = v.category?.title ?? "";
-          const mins = Math.floor(v.duration_seconds / 60);
+          const duration = formatDuration(v.duration_seconds);
           return {
             id: v.id,
             title: v.title,
-            subtitle: v.subtitle ? `${v.subtitle} · ${mins} min` : `${catTitle} · ${mins} min`,
+            subtitle: v.subtitle ? `${v.subtitle} · ${duration}` : `${catTitle} · ${duration}`,
             image: v.image_url ?? "",
+          categorie: catTitle,
             tag: t(`common.level.${v.tag_type}`),
             tagType: v.tag_type,
             progress: videoProgress[v.id]?.pct ?? 0,
@@ -81,7 +84,7 @@ export default function Favoris() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <FlatList
         data={savedVideos}
         keyExtractor={(item) => item.id}
@@ -96,7 +99,7 @@ export default function Favoris() {
             onBookmarkPress={() => toggleVideoSave(item.id)}
           />
         )}
-        ListFooterComponent={<View style={{ height: 110 }} />}
+        ListFooterComponent={<BottomSpacer />}
       />
 
       <VideoModal
@@ -107,7 +110,7 @@ export default function Favoris() {
         onProgress={handleProgress}
         onClose={() => setSelectedVideo(null)}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

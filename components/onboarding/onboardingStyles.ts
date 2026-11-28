@@ -73,7 +73,6 @@ export const onboardingStyles = StyleSheet.create({
     borderColor: color.yellowDark,
     backgroundColor: "#FFF7E6",
   },
-  chipEmoji: { fontSize: 15 },
   chipText: {
     fontSize: 13,
     fontWeight: "600",

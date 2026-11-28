@@ -14,7 +14,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { useCategories } from "@/hooks/useCategories";
@@ -174,7 +174,7 @@ export default function OnboardingScreen() {
       colors={["#060F1A", color.deepBlue]}
       style={styles.gradient}
     >
-      <SafeAreaView style={styles.safe}>
+      <SafeScreen style={styles.safe}>
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -308,6 +308,8 @@ export default function OnboardingScreen() {
                   ]}
                   onPress={handleBack}
                   disabled={completeOnboardingPending}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("common.back")}
                 >
                   <Ionicons
                     name="arrow-back"
@@ -346,7 +348,7 @@ export default function OnboardingScreen() {
             </Pressable>
           </View>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </LinearGradient>
   );
 }

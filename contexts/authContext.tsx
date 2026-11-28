@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import { createContext, PropsWithChildren, useEffect, useState } from "react";
 import type { UserProfile, UpdateProfileInput, OnboardingInput } from "@/types";
 import { guessImageFile } from "@/utils/fileTypes";
+import { useCguVersion } from "@/hooks/useCguVersion";
 
 export type { UserProfile, UpdateProfileInput };
 
@@ -13,15 +14,20 @@ type AuthType = {
   session: Session | null;
   profile: UserProfile | null;
   isAdmin: boolean;
+  isProfessor: boolean;
+  isStaff: boolean;
   isLoading: boolean;
+  hasAcceptedCgu: boolean | null;
   login: (credentials: { email: string; password: string }) => void;
   loginPending: boolean;
   loginError: string | null;
   register: (input: { name: string; email: string; password: string }) => void;
   registerPending: boolean;
   registerError: string | null;
-  registerRequiresConfirmation: boolean;
-  resetRegister: () => void;
+  verifyEmailOtp: (input: { email: string; token: string }) => Promise<void>;
+  verifyEmailOtpPending: boolean;
+  resendEmailConfirmation: (email: string) => void;
+  resendEmailConfirmationPending: boolean;
   requestPasswordReset: (email: string) => void;
   requestPasswordResetPending: boolean;
   requestPasswordResetError: string | null;
@@ -31,11 +37,15 @@ type AuthType = {
   verifyPasswordResetOtpPending: boolean;
   logOut: () => void;
   logoutPending: boolean;
+  deleteAccount: () => Promise<void>;
+  deleteAccountPending: boolean;
   refreshProfile: () => void;
   completeOnboarding: (input: OnboardingInput) => Promise<void>;
   completeOnboardingPending: boolean;
   updateProfile: (input: UpdateProfileInput) => Promise<void>;
   updateProfilePending: boolean;
+  acceptCgu: () => Promise<void>;
+  acceptCguPending: boolean;
   updateEmail: (newEmail: string) => Promise<void>;
   updateEmailPending: boolean;
   updatePassword: (newPassword: string) => Promise<void>;
@@ -45,6 +55,14 @@ type AuthType = {
 };
 
 export const AuthContext = createContext<AuthType | undefined>(undefined);
+
+// Landing route per role: admins get the dashboard, professors (staff without
+// the admin-only Home/Gestion utilisateur tabs) start on content management.
+export function homeRouteFor(role: UserProfile["role"] | undefined) {
+  if (role === "admin") return "/(protected)/(admin)/home" as const;
+  if (role === "professeur") return "/(protected)/(admin)/gestionVideo" as const;
+  return "/(protected)/(tabs)" as const;
+}
 
 const profileQueryOptions = (userId: string) => ({
   queryKey: ["profile", userId],
@@ -63,6 +81,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const queryClient = useQueryClient();
+  const { id: cguVersionId } = useCguVersion();
 
   useEffect(() => {
     // onAuthStateChange fires an INITIAL_SESSION event exactly once on
@@ -92,9 +111,56 @@ export function AuthProvider({ children }: PropsWithChildren) {
     enabled: !!session?.user?.id,
   });
 
+  // Has the current user accepted the current CGU version? Lives in its own
+  // table (cgu_acceptances) rather than as a field on profile, so it keeps a
+  // full history instead of a single overwritten value — see cguAcceptances
+  // migration. null = still resolving (unknown session/version or in-flight
+  // query), used by (protected)/_layout.tsx to hold the gate until settled.
+  const {
+    data: hasAcceptedCguData,
+    isLoading: cguAcceptanceLoading,
+  } = useQuery({
+    queryKey: ["cgu-acceptance", session?.user?.id, cguVersionId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cgu_acceptances")
+        .select("id")
+        .eq("user_id", session!.user.id)
+        .eq("cgu_version_id", cguVersionId!)
+        .maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+    enabled: !!session?.user?.id && !!cguVersionId,
+  });
+  const hasAcceptedCgu =
+    !!session?.user?.id && !!cguVersionId
+      ? cguAcceptanceLoading
+        ? null
+        : hasAcceptedCguData ?? null
+      : null;
+
   //General state for admin and login
   const isAdmin = profile?.role === "admin";
-  const isLoading = sessionLoading || (!!session && profileLoading);
+  const isProfessor = profile?.role === "professeur";
+  const isStaff = isAdmin || isProfessor;
+  // profileLoading (react-query's isLoading = isPending && isFetching) can
+  // briefly read false the instant `session` flips truthy — the profile
+  // query's `enabled` just turned on and hasn't started fetching yet — even
+  // though `profile` itself is still undefined. Checking the raw data too
+  // keeps the gate screens (index.tsx, this layout) waiting until the
+  // profile has actually arrived, instead of routing once off a stale
+  // "not loading" read and never re-checking onboarding/pending_review
+  // status.
+  const isLoading =
+    sessionLoading || (!!session && (profileLoading || profile === undefined));
+
+  // Fire-and-forget transactional notification (sign-in alert / password-
+  // changed confirmation) — never blocks or fails the action that triggers
+  // it, e.g. if RESEND_API_KEY isn't configured yet.
+  function notifyUser(type: "signin" | "password_changed") {
+    supabase.functions.invoke("notify-user", { body: { type } }).catch(() => {});
+  }
 
   //Connection de l'utilisateur
   const {
@@ -123,21 +189,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
     },
     onSuccess: ({ session, profile }) => {
       setSession(session);
-      router.replace(
-        profile?.role === "admin"
-          ? "/(protected)/(admin)/home"
-          : "/(protected)/(tabs)",
-      );
+      notifyUser("signin");
+      router.replace(homeRouteFor(profile?.role));
     },
   });
 
-  // Création de compte (auto-connexion si aucune confirmation email n'est requise)
+  // Création de compte (auto-connexion si aucune confirmation email n'est requise,
+  // sinon redirection vers /verify-email pour saisir le code reçu par email)
   const {
     mutate: register,
-    reset: resetRegister,
     isPending: registerPending,
     error: registerMutationError,
-    data: registerResult,
   } = useMutation({
     mutationFn: async ({
       name,
@@ -148,10 +210,24 @@ export function AuthProvider({ children }: PropsWithChildren) {
       email: string;
       password: string;
     }) => {
+      // cgu_version_id travels through raw_user_meta_data and is written by
+      // the handle_new_user() DB trigger (SECURITY DEFINER), which inserts
+      // the matching row into cgu_acceptances at the same time it creates
+      // the public.users row — a client-side insert right here would be
+      // silently blocked by RLS whenever email confirmation is required,
+      // since no session/JWT exists yet at this point.
+      if (!cguVersionId) {
+        throw new Error("Version des CGU indisponible, réessayez.");
+      }
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { name } },
+        options: {
+          data: {
+            name,
+            cgu_version_id: cguVersionId,
+          },
+        },
       });
       if (error) throw error;
       if (!data.session) return { session: null, profile: null };
@@ -162,17 +238,64 @@ export function AuthProvider({ children }: PropsWithChildren) {
       );
       return { session: data.session, profile };
     },
-    onSuccess: ({ session, profile }) => {
-      if (!session) return;
+    onSuccess: ({ session, profile }, variables) => {
+      if (!session) {
+        router.replace({
+          pathname: "/verify-email",
+          params: { email: variables.email },
+        });
+        return;
+      }
       setSession(session);
-      router.replace(
-        profile?.role === "admin"
-          ? "/(protected)/(admin)/home"
-          : "/(protected)/(tabs)",
-      );
+      router.replace(homeRouteFor(profile?.role));
     },
   });
-  const registerRequiresConfirmation = !!registerResult && !registerResult.session;
+
+  // Vérification du code de confirmation d'inscription reçu par email
+  const {
+    mutateAsync: verifyEmailOtpMutation,
+    isPending: verifyEmailOtpPending,
+  } = useMutation({
+      mutationFn: async ({
+        email,
+        token,
+      }: {
+        email: string;
+        token: string;
+      }) => {
+        const { data, error } = await supabase.auth.verifyOtp({
+          email,
+          token,
+          type: "signup",
+        });
+        if (error) throw error;
+        if (!data.session) {
+          throw new Error("Session introuvable.");
+        }
+        const profile = await queryClient.fetchQuery(
+          profileQueryOptions(data.user!.id),
+        );
+        return { session: data.session, profile };
+      },
+      onSuccess: ({ session, profile }) => {
+        setSession(session);
+        router.replace(homeRouteFor(profile?.role));
+      },
+    });
+  async function verifyEmailOtp(input: { email: string; token: string }) {
+    await verifyEmailOtpMutation(input);
+  }
+
+  // Renvoi de l'email de confirmation d'inscription
+  const {
+    mutate: resendEmailConfirmation,
+    isPending: resendEmailConfirmationPending,
+  } = useMutation({
+    mutationFn: async (email: string) => {
+      const { error } = await supabase.auth.resend({ type: "signup", email });
+      if (error) throw error;
+    },
+  });
 
   // Demande de réinitialisation du mot de passe (envoi du code par email)
   const {
@@ -286,6 +409,31 @@ export function AuthProvider({ children }: PropsWithChildren) {
       },
     });
 
+  // (Ré)acceptation des CGU — version actuelle (depuis cgu_versions), pour un
+  // compte déjà authentifié (contrairement à l'inscription, RLS "update own"
+  // s'applique bien ici puisqu'une session existe déjà).
+  const { mutateAsync: acceptCgu, isPending: acceptCguPending } = useMutation(
+    {
+      mutationFn: async () => {
+        if (!session?.user?.id) throw new Error("Non connecté.");
+        if (!cguVersionId)
+          throw new Error("Version des CGU indisponible, réessayez.");
+        const { error } = await supabase.from("cgu_acceptances").upsert(
+          { user_id: session.user.id, cgu_version_id: cguVersionId },
+          { onConflict: "user_id,cgu_version_id" },
+        );
+        if (error) throw error;
+      },
+      onSuccess: () => {
+        if (session?.user?.id) {
+          queryClient.invalidateQueries({
+            queryKey: ["cgu-acceptance", session.user.id, cguVersionId],
+          });
+        }
+      },
+    },
+  );
+
   const { mutateAsync: updateEmail, isPending: updateEmailPending } =
     useMutation({
       mutationFn: async (newEmail: string) => {
@@ -335,6 +483,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         });
         if (error) throw error;
       },
+      onSuccess: () => notifyUser("password_changed"),
     });
 
   // deconnexion de l'utilisateur
@@ -354,21 +503,50 @@ export function AuthProvider({ children }: PropsWithChildren) {
     },
   });
 
+  // suppression définitive du compte (self-service) — réutilise l'edge
+  // function "delete-user" déjà utilisée par l'admin pour supprimer un
+  // autre utilisateur ; elle autorise désormais aussi un utilisateur à se
+  // supprimer lui-même.
+  const { mutateAsync: deleteAccount, isPending: deleteAccountPending } =
+    useMutation({
+      mutationFn: async () => {
+        if (!session?.user?.id) throw new Error("Non connecté.");
+        const { data, error } = await supabase.functions.invoke("delete-user", {
+          body: { id: session.user.id },
+        });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+      },
+      onSuccess: async () => {
+        // The account no longer exists server-side; sign-out here is just
+        // best-effort local cleanup of the cached session/tokens.
+        await supabase.auth.signOut();
+        setSession(null);
+        queryClient.clear();
+        router.replace("/login");
+      },
+    });
+
   return (
     <AuthContext.Provider
       value={{
         session,
         profile: profile ?? null,
         isAdmin,
+        isProfessor,
+        isStaff,
         isLoading,
+        hasAcceptedCgu,
         login,
         loginPending,
         loginError: loginMutationError?.message ?? null,
         register,
         registerPending,
         registerError: registerMutationError?.message ?? null,
-        registerRequiresConfirmation,
-        resetRegister,
+        verifyEmailOtp,
+        verifyEmailOtpPending,
+        resendEmailConfirmation,
+        resendEmailConfirmationPending,
         requestPasswordReset,
         requestPasswordResetPending,
         requestPasswordResetError: requestPasswordResetMutationError?.message ?? null,
@@ -378,11 +556,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
         verifyPasswordResetOtpPending,
         logOut,
         logoutPending,
+        deleteAccount,
+        deleteAccountPending,
         refreshProfile,
         completeOnboarding,
         completeOnboardingPending,
         updateProfile,
         updateProfilePending,
+        acceptCgu,
+        acceptCguPending,
         updateEmail,
         updateEmailPending,
         updatePassword,

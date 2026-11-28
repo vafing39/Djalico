@@ -1,3 +1,6 @@
+import { CATEGORY_GRADIENTS, DEFAULT_GRADIENT } from "@/config/categoryGradients";
+import BottomSpacer from "@/components/BottomSpacer";
+import { formatDuration } from "@/utils/duration";
 import { ThemeCard } from "@/components/ThemeCard";
 import { VideoCard } from "@/components/VideoCard";
 import VideoModal from "@/components/VideoModal";
@@ -24,8 +27,11 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
+import { matchesSearch } from "@/utils/search";
 // ─── Constants ────────────────────────────────────────────────────────────────
+
+const NEWEST_VIDEOS_LIMIT = 5;
 
 const TABS = ["Tout", "Vidéos", "Parcours"] as const;
 type Tab = (typeof TABS)[number];
@@ -35,25 +41,8 @@ const TAB_KEYS: Record<Tab, string> = {
   Parcours: "explorer.tabParcours",
 };
 
-const CATEGORY_GRADIENTS: Record<string, [string, string]> = {
-  Guitare: ["#0E2B45", "#1A5F9A"],
-  Piano: ["#2E4A1E", "#5A8A3C"],
-  Saxophone: ["#1a3d5c", "#2A7FA5"],
-  Trompette: ["#7B4F2E", "#C4813D"],
-  Basse: ["#0D3348", "#1E6B8A"],
-  Balafon: ["#5C2E00", "#A0522D"],
-};
-const DEFAULT_GRADIENT: [string, string] = ["#0E2B45", "#1A5F9A"];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatDuration(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  if (h > 0 && m > 0) return `${h}h ${m}min`;
-  if (h > 0) return `${h}h`;
-  return `${m} min`;
-}
 
 // ─── Adapters ─────────────────────────────────────────────────────────────────
 
@@ -65,7 +54,6 @@ function toCategoryTheme(
   return {
     id: cat.id,
     title: cat.title,
-    emoji: cat.emoji,
     count: t(
       videoCount === 1 ? "categorie.themes.videoCount" : "categorie.themes.videoCountPlural",
       { n: videoCount },
@@ -91,11 +79,11 @@ function toParcoursItem(p: Parcours, t: (key: string) => string) {
 
 function toVideoItem(v: Video, t: (key: string) => string) {
   const catTitle = v.category?.title ?? "";
-  const mins = Math.floor(v.duration_seconds / 60);
+  const duration = formatDuration(v.duration_seconds);
   return {
     id: v.id,
     title: v.title,
-    subtitle: v.subtitle ? `${v.subtitle} · ${mins} min` : `${catTitle} · ${mins} min`,
+    subtitle: v.subtitle ? `${v.subtitle} · ${duration}` : `${catTitle} · ${duration}`,
     image: v.image_url ?? "",
     tag: t(`common.level.${v.tag_type}`),
     tagType: v.tag_type,
@@ -145,15 +133,13 @@ export default function ExploreScreen() {
   const filteredThemes = useMemo(() => {
     const source = q ? themes : previewThemes;
     if (!q) return source;
-    return themes.filter((t) => t.title.toLowerCase().includes(q));
+    return themes.filter((t) => matchesSearch(q, t.title));
   }, [themes, previewThemes, q]);
 
   const filteredParcours = useMemo(() => {
     let results = parcoursItems.filter((p) => isLevelAccessible(p.tagType, userLevel));
     if (q) results = results.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.categorie?.toLowerCase().includes(q)
+      (p) => matchesSearch(q, p.title, p.categorie)
     );
     if (filterLevel) results = results.filter((p) => p.tagType === filterLevel);
     return results;
@@ -162,10 +148,7 @@ export default function ExploreScreen() {
   const filteredVideos = useMemo(() => {
     let results = videoItems.filter((v) => isLevelAccessible(v.tagType, userLevel));
     if (q) results = results.filter(
-      (v) =>
-        v.title.toLowerCase().includes(q) ||
-        v.subtitle?.toLowerCase().includes(q) ||
-        v.categorie?.toLowerCase().includes(q)
+      (v) => matchesSearch(q, v.title, v.subtitle, v.categorie)
     );
     if (filterLevel) results = results.filter((v) => v.tagType === filterLevel);
     return results;
@@ -196,8 +179,17 @@ export default function ExploreScreen() {
     filteredParcours.length === 0 &&
     filteredVideos.length === 0;
 
+  // Which sections render for the active tab — a section only gets a top margin
+  // when another one sits above it, so every tab starts at the same height.
+  const showThemes = activeTab !== "Parcours" && filteredThemes.length > 0;
+  const showParcours = activeTab !== "Vidéos" && filteredParcours.length > 0;
+  const showVideos = activeTab !== "Parcours" && filteredVideos.length > 0;
+
+  // "Nouveautés" shows only the 5 newest videos; a search shows every match
+  const newestVideos = q ? filteredVideos : filteredVideos.slice(0, NEWEST_VIDEOS_LIMIT);
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <LinearGradient
         colors={[color.bgGradientTop, color.bgGradientBottom]}
@@ -211,7 +203,13 @@ export default function ExploreScreen() {
               {t("explorer.title")} <Text style={styles.headerTitleAccent}>{t("explorer.titleAccent")}</Text>
             </Text>
           </View>
-          <Pressable style={styles.filterBtn} onPress={() => setFilterVisible(true)}>
+          <Pressable
+            style={styles.filterBtn}
+            onPress={() => setFilterVisible(true)}
+            hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
+            accessibilityRole="button"
+            accessibilityLabel={t("explorer.filterLevel")}
+          >
             <Feather name="sliders" size={18} color="#fff" />
             {filterLevel !== null && <View style={styles.filterBadge} />}
           </Pressable>
@@ -220,7 +218,13 @@ export default function ExploreScreen() {
         {/* ── Search ── */}
         <View style={styles.searchWrap}>
           <View style={styles.searchBox}>
-            <Feather name="search" size={17} color={color.softGray} />
+            <Feather
+              name="search"
+              size={16}
+              color={color.softGray}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            />
             <TextInput
               placeholder={t("explorer.searchPlaceholder")}
               placeholderTextColor={color.softGray}
@@ -231,7 +235,12 @@ export default function ExploreScreen() {
               autoCorrect={false}
             />
             {searchQuery.length > 0 && (
-              <Pressable onPress={() => setSearchQuery("")}>
+              <Pressable
+                onPress={() => setSearchQuery("")}
+                hitSlop={14}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.clearSearch")}
+              >
                 <Feather name="x" size={15} color={color.softGray} />
               </Pressable>
             )}
@@ -239,17 +248,14 @@ export default function ExploreScreen() {
         </View>
 
         {/* ── Tabs ── */}
-        <ScrollView
-          horizontal
-          style={styles.tabsScroll}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.tabsRow]}
-        >
+        <View style={styles.tabsRow}>
           {TABS.map((tab) => (
             <Pressable
               key={tab}
               style={[styles.tab, activeTab === tab && styles.tabActive]}
               onPress={() => setActiveTab(tab)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: activeTab === tab }}
             >
               <Text
                 style={[
@@ -261,7 +267,7 @@ export default function ExploreScreen() {
               </Text>
             </Pressable>
           ))}
-        </ScrollView>
+        </View>
 
         {/* ── Scrollable content ── */}
         <ScrollView
@@ -279,7 +285,7 @@ export default function ExploreScreen() {
           ) : (
             <>
               {/* Thèmes — masqués en vue Parcours (les thèmes mènent vers des vidéos) */}
-              {activeTab !== "Parcours" && filteredThemes.length > 0 && (
+              {showThemes && (
                 <>
                   <View
                     style={[styles.sectionHeader, { paddingHorizontal: 24 }]}
@@ -311,11 +317,11 @@ export default function ExploreScreen() {
               )}
 
               {/* Parcours — masqués en vue Vidéos */}
-              {activeTab !== "Vidéos" && filteredParcours.length > 0 && (
+              {showParcours && (
                 <View
                   style={[
                     styles.sectionHeader,
-                    { marginTop: 24, paddingHorizontal: 24 },
+                    { marginTop: showThemes ? 24 : 0, paddingHorizontal: 24 },
                   ]}
                 >
                   <Text style={styles.sectionTitle}>{t("explorer.sectionParcours")}</Text>
@@ -328,7 +334,7 @@ export default function ExploreScreen() {
                   </Pressable>
                 </View>
               )}
-              {activeTab !== "Vidéos" &&
+              {showParcours &&
                 filteredParcours.map((p) => (
                   <VideoCard
                     key={p.id}
@@ -338,11 +344,11 @@ export default function ExploreScreen() {
                 ))}
 
               {/* Vidéos — masquées en vue Parcours */}
-              {activeTab !== "Parcours" && filteredVideos.length > 0 && (
+              {showVideos && (
                 <View
                   style={[
                     styles.sectionHeader,
-                    { marginTop: 24, paddingHorizontal: 24 },
+                    { marginTop: showThemes || showParcours ? 24 : 0, paddingHorizontal: 24 },
                   ]}
                 >
                   <Text style={styles.sectionTitle}>{t("explorer.sectionTrending")}</Text>
@@ -353,8 +359,8 @@ export default function ExploreScreen() {
                   </Pressable>
                 </View>
               )}
-              {activeTab !== "Parcours" &&
-                filteredVideos.map((v) => (
+              {showVideos &&
+                newestVideos.map((v) => (
                   <VideoCard
                     key={v.id}
                     item={{ ...v, progress: videoProgress[v.id]?.pct ?? 0 }}
@@ -374,7 +380,7 @@ export default function ExploreScreen() {
             onClose={() => setSelectedVideo(null)}
           />
 
-          <View style={{ height: 100 }} />
+          <BottomSpacer />
         </ScrollView>
       </LinearGradient>
 
@@ -406,7 +412,7 @@ export default function ExploreScreen() {
           </View>
         </Pressable>
       </Modal>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 
@@ -505,14 +511,14 @@ const styles = StyleSheet.create({
   },
 
   // Search
-  searchWrap: { paddingHorizontal: 24, marginBottom: 18 },
+  searchWrap: { paddingHorizontal: 24, marginBottom: 14 },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#fff",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    height: 44,
     gap: 10,
     borderWidth: 1,
     borderColor: "rgba(14,43,69,0.06)",
@@ -522,20 +528,19 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 2,
   },
-  searchInput: { flex: 1, fontSize: 14, color: color.deepBlue },
+  searchInput: { flex: 1, height: "100%", paddingVertical: 0, fontSize: 14, color: color.deepBlue },
 
   // Tabs
-  tabsScroll: { flexGrow: 0 },
   tabsRow: {
-    paddingHorizontal: 24,
-    gap: 0,
-    marginBottom: 0,
-    alignItems: "center",
+    flexDirection: "row",
+    marginHorizontal: 24,
     borderBottomWidth: 1.5,
     borderBottomColor: "rgba(14,43,69,0.07)",
   },
   tab: {
+    paddingTop: 5,
     paddingBottom: 10,
+    paddingHorizontal: 5,
     marginRight: 22,
     borderBottomWidth: 2.5,
     borderBottomColor: "transparent",
@@ -546,7 +551,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     color: color.deepBlue,
-    padding: 5,
+    lineHeight: 20,
+    includeFontPadding: false,
   },
   tabTextActive: { color: color.deepBlue },
 

@@ -1,3 +1,8 @@
+import CategoryIcon from "@/components/CategoryIcon";
+import { CATEGORY_GRADIENTS, DEFAULT_GRADIENT } from "@/config/categoryGradients";
+import CoverFallback from "@/components/CoverFallback";
+import BottomSpacer from "@/components/BottomSpacer";
+import { formatDuration } from "@/utils/duration";
 import { FeaturedCard } from "@/components/FeaturedCard";
 import { VideoCard } from "@/components/VideoCard";
 import VideoModal from "@/components/VideoModal";
@@ -26,33 +31,22 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import SafeScreen from "@/components/SafeScreen";
+import { matchesSearch } from "@/utils/search";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const TOUT: Category = { id: "0", title: "Tout", emoji: "🎵" };
+const NEWEST_VIDEOS_LIMIT = 5;
 
-const CATEGORY_GRADIENTS: Record<string, [string, string]> = {
-  Guitare: ["#0E2B45", "#1A5F9A"],
-  Piano: ["#2E4A1E", "#5A8A3C"],
-  Saxophone: ["#1a3d5c", "#2A7FA5"],
-  Trompette: ["#7B4F2E", "#C4813D"],
-  Basse: ["#0D3348", "#1E6B8A"],
-  Balafon: ["#5C2E00", "#A0522D"],
-};
-const DEFAULT_GRADIENT: [string, string] = ["#0E2B45", "#1A5F9A"];
+const TOUT: Category = { id: "0", title: "Tout" };
+
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function formatDuration(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  if (h > 0 && m > 0) return `${h}h ${m}min`;
-  if (h > 0) return `${h}h`;
-  return `${m} min`;
-}
-
-function timeAgo(dateStr: string, t: (key: string, params?: Record<string, string | number>) => string): string {
+function timeAgo(
+  dateStr: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
   if (mins < 1) return t("home.timeAgo.now");
@@ -123,29 +117,31 @@ export default function HomeScreen() {
   const rawVideos = useMemo(
     () =>
       videos
-        .filter((v) => v.published && isLevelAccessible(v.tag_type, userLevel))
-        .slice(0, 15),
+        .filter((v) => v.published && isLevelAccessible(v.tag_type, userLevel)),
     [videos, userLevel],
   );
 
   const videoItems = useMemo(
-    () => rawVideos.map((v) => {
-      const catTitle = v.category?.title ?? "";
-      const mins = Math.floor(v.duration_seconds / 60);
-      return {
-        id: v.id,
-        title: v.title,
-        subtitle: v.subtitle ? `${v.subtitle} · ${mins} min` : `${catTitle} · ${mins} min`,
-        image: v.image_url ?? "",
-        tag: t(`common.level.${v.tag_type}`),
-        tagType: v.tag_type,
-        progress: 0,
-        bookmarked: isVideoSaved(v.id),
-        categorie: catTitle,
-        categoryId: v.category?.id ?? "",
-        url: v.url,
-      };
-    }),
+    () =>
+      rawVideos.map((v) => {
+        const catTitle = v.category?.title ?? "";
+        const duration = formatDuration(v.duration_seconds);
+        return {
+          id: v.id,
+          title: v.title,
+          subtitle: v.subtitle
+            ? `${v.subtitle} · ${duration}`
+            : `${catTitle} · ${duration}`,
+          image: v.image_url ?? "",
+          tag: t(`common.level.${v.tag_type}`),
+          tagType: v.tag_type,
+          progress: 0,
+          bookmarked: isVideoSaved(v.id),
+          categorie: catTitle,
+          categoryId: v.category?.id ?? "",
+          url: v.url,
+        };
+      }),
     [rawVideos, isVideoSaved, t],
   );
 
@@ -169,9 +165,7 @@ export default function HomeScreen() {
           );
     if (!q) return byCat;
     return byCat.filter(
-      (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.categorie?.toLowerCase().includes(q),
+      (item) => matchesSearch(q, item.title, item.categorie),
     );
   }, [selectedCategoryId, featuredItems, q]);
 
@@ -182,12 +176,15 @@ export default function HomeScreen() {
         : videoItems.filter((item) => item.categoryId === selectedCategoryId);
     if (!q) return byCat;
     return byCat.filter(
-      (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.subtitle?.toLowerCase().includes(q) ||
-        item.categorie?.toLowerCase().includes(q),
+      (item) => matchesSearch(q, item.title, item.subtitle, item.categorie),
     );
   }, [selectedCategoryId, videoItems, q]);
+
+  // "Nouveautés" shows only the 5 newest videos; a search shows every match
+  const newestVideos = useMemo(
+    () => (q ? filteredVideos : filteredVideos.slice(0, NEWEST_VIDEOS_LIMIT)),
+    [filteredVideos, q],
+  );
 
   // In-progress videos (started but not finished), sorted by most recently watched
   const inProgressVideos = useMemo(
@@ -253,7 +250,7 @@ export default function HomeScreen() {
   const avatarUri = profile?.avatar_url ?? null;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeScreen style={styles.container} edges={["top", "left", "right"]}>
       <LinearGradient
         colors={[color.bgGradientTop, color.bgGradientBottom]}
         style={styles.pageGradient}
@@ -263,7 +260,7 @@ export default function HomeScreen() {
           <View style={styles.headerTop}>
             <View style={styles.profileRow}>
               {avatarUri ? (
-                <Image source={{ uri: avatarUri }} style={styles.avatar} />
+                <Image source={{ uri: avatarUri }} style={styles.avatar} accessibilityLabel={userName} />
               ) : (
                 <View style={[styles.avatar, styles.avatarPlaceholder]}>
                   <Text style={styles.avatarInitial}>
@@ -272,7 +269,6 @@ export default function HomeScreen() {
                 </View>
               )}
               <View style={{ marginLeft: 10 }}>
-                <Text style={styles.greetingSmall}>{t("home.greeting")}</Text>
                 <Text style={styles.greetingName}>{userName}</Text>
               </View>
             </View>
@@ -289,11 +285,19 @@ export default function HomeScreen() {
 
           <Animated.Text style={[styles.headline, { opacity: titleOpacity }]}>
             {t("home.headline")}{" "}
-            <Text style={styles.headlineAccent}>{t("home.headlineAccent")}</Text>
+            <Text style={styles.headlineAccent}>
+              {t("home.headlineAccent")}
+            </Text>
           </Animated.Text>
 
           <View style={styles.searchBox}>
-            <Feather name="search" size={18} color={color.softGray} />
+            <Feather
+              name="search"
+              size={16}
+              color={color.softGray}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            />
             <TextInput
               placeholder={t("home.searchPlaceholder")}
               placeholderTextColor={color.softGray}
@@ -304,7 +308,12 @@ export default function HomeScreen() {
               autoCorrect={false}
             />
             {searchQuery.length > 0 && (
-              <Pressable onPress={() => setSearchQuery("")}>
+              <Pressable
+                onPress={() => setSearchQuery("")}
+                hitSlop={14}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.clearSearch")}
+              >
                 <Feather name="x" size={16} color={color.softGray} />
               </Pressable>
             )}
@@ -323,7 +332,9 @@ export default function HomeScreen() {
         >
           {/* Categories */}
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t("home.sectionInstruments")}</Text>
+            <Text style={styles.sectionTitle}>
+              {t("home.sectionInstruments")}
+            </Text>
             <Pressable onPress={() => router.navigate("/Explorer")}>
               <Text style={styles.sectionLink}>{t("common.seeAll")}</Text>
             </Pressable>
@@ -342,7 +353,7 @@ export default function HomeScreen() {
                   style={[styles.pill, active && styles.pillActive]}
                   onPress={() => setSelectedCategoryId(c.id)}
                 >
-                  <Text style={styles.pillEmoji}>{c.emoji}</Text>
+                  <CategoryIcon title={c.title} size={20} color={active ? color.deepBlue : undefined} />
                   <Text
                     style={[styles.pillText, active && styles.pillTextActive]}
                   >
@@ -357,7 +368,9 @@ export default function HomeScreen() {
           {inProgressVideos.length > 0 && (
             <>
               <View style={[styles.sectionHeader, { marginTop: 28 }]}>
-                <Text style={styles.sectionTitle}>{t("home.sectionResume")}</Text>
+                <Text style={styles.sectionTitle}>
+                  {t("home.sectionResume")}
+                </Text>
               </View>
               <ScrollView
                 horizontal
@@ -379,17 +392,13 @@ export default function HomeScreen() {
                         <Image
                           source={{ uri: item.image }}
                           style={styles.resumeThumb}
+                          accessibilityLabel={item.title}
                         />
                       ) : (
-                        <View
-                          style={[styles.resumeThumb, styles.resumeThumbFallback]}
-                        >
-                          <Feather
-                            name="play-circle"
-                            size={28}
-                            color={color.softGray}
-                          />
-                        </View>
+                        <CoverFallback
+                          size="small"
+                          style={styles.resumeThumb}
+                        />
                       )}
                       <View style={styles.resumeInfo}>
                         <Text style={styles.resumeCategory}>
@@ -426,7 +435,9 @@ export default function HomeScreen() {
                 router.navigate({ pathname: "/categorie/allParcoursScreen" })
               }
             >
-              <Text style={styles.sectionLink}>{t("home.sectionAllParcours")}</Text>
+              <Text style={styles.sectionLink}>
+                {t("home.sectionAllParcours")}
+              </Text>
             </TouchableOpacity>
           </View>
 
@@ -451,15 +462,17 @@ export default function HomeScreen() {
             ))}
           </ScrollView>
 
-          {/* Top Videos */}
+          {/* Newest videos (published, level-accessible, sorted by created_at desc) */}
           <View style={[styles.sectionHeader, { marginTop: 24 }]}>
-            <Text style={styles.sectionTitle}>{t("home.sectionTopVideos")}</Text>
+            <Text style={styles.sectionTitle}>
+              {t("home.sectionTopVideos")}
+            </Text>
             <Pressable onPress={() => router.navigate("/categorie/allVideos")}>
               <Text style={styles.sectionLink}>{t("common.seeAll")}</Text>
             </Pressable>
           </View>
 
-          {filteredVideos.map((item) => (
+          {newestVideos.map((item) => (
             <VideoCard
               key={item.id}
               item={{ ...item, progress: videoProgress[item.id]?.pct ?? 0 }}
@@ -490,10 +503,10 @@ export default function HomeScreen() {
             }}
           />
 
-          <View style={{ height: 100 }} />
+          <BottomSpacer />
         </Animated.ScrollView>
       </LinearGradient>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 
@@ -535,7 +548,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   avatarInitial: { fontSize: 18, fontWeight: "700", color: "#fff" },
-  greetingSmall: { fontSize: 12, color: color.softGray },
   greetingName: {
     fontSize: 15,
     fontWeight: "600",
@@ -571,9 +583,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#fff",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    height: 44,
     gap: 10,
     shadowColor: "#000",
     shadowOpacity: 0.06,
@@ -583,7 +595,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(14,43,69,0.06)",
   },
-  searchInput: { flex: 1, fontSize: 14, color: color.deepBlue },
+  searchInput: { flex: 1, height: "100%", paddingVertical: 0, fontSize: 14, color: color.deepBlue },
 
   // Scroll
   scrollContent: { paddingTop: 8, paddingBottom: 20 },
@@ -621,7 +633,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.yellowDark,
     borderColor: color.deepBlue,
   },
-  pillEmoji: { fontSize: 14 },
   pillText: { fontSize: 13, fontWeight: "500", color: color.deepBlue },
   pillTextActive: { color: color.deepBlue },
 
@@ -641,11 +652,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   resumeThumb: { width: "100%", height: 110, resizeMode: "cover" },
-  resumeThumbFallback: {
-    backgroundColor: color.paleBlue,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   resumeInfo: { padding: 12, gap: 4 },
   resumeCategory: {
     fontSize: 11,
